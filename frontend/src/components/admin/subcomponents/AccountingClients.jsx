@@ -108,13 +108,14 @@ export const AccountingClients = ({ layaways = [], onRefresh }) => {
 
     setIsSubmitting(true);
     try {
-      const res = await fetch(`/api/admin/layaways/${selectedLayaway.id}/payment`, {
-        method: 'POST',
+      const res = await fetch(`/api/admin/layaways/${selectedLayaway.id}`, {
+        method: 'PUT',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: parseFloat(paymentAmount) })
+        body: JSON.stringify({ addPayment: parseFloat(paymentAmount) })
       });
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
         setIsPaymentModalOpen(false);
         if (onRefresh) onRefresh();
       } else {
