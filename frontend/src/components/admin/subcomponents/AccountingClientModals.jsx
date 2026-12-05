@@ -297,7 +297,14 @@ export const EditClientModal = ({
               </label>
               <select
                 value={formState.status || 'ACTIVE'}
-                onChange={(e) => setFormState({ ...formState, status: e.target.value })}
+                onChange={(e) => {
+                  const nextStatus = e.target.value;
+                  setFormState({
+                    ...formState,
+                    status: nextStatus,
+                    paidAmount: nextStatus === 'COMPLETED' ? formState.total : formState.paidAmount
+                  });
+                }}
                 className="w-full bg-[#180C2C] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400"
               >
                 <option value="ACTIVE">Pendiente (Activo)</option>

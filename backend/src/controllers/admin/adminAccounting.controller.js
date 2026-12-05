@@ -29,7 +29,7 @@ export const adminAccountingController = {
       const ordersRevenue = confirmedOrders.reduce((sum, o) => sum + (o.total || 0), 0);
       const layawaysRevenue = allLayaways.reduce((sum, l) => {
         if (l.status === 'COMPLETED') {
-          return sum + (l.paidAmount > 0 ? l.paidAmount : (l.totalAmount || 0));
+          return sum + (l.totalAmount || l.paidAmount || 0);
         }
         return sum + (l.paidAmount || 0);
       }, 0);
@@ -128,9 +128,7 @@ export const adminAccountingController = {
       allLayaways.forEach((l) => {
         const incomeValue =
           l.status === 'COMPLETED'
-            ? l.paidAmount > 0
-              ? l.paidAmount
-              : l.totalAmount || 0
+            ? l.totalAmount || l.paidAmount || 0
             : l.paidAmount || 0;
 
         if (incomeValue > 0) {
@@ -389,16 +387,18 @@ export const adminAccountingController = {
         newPaid = parseFloat(paidAmount);
       } else if (addPayment && Number(addPayment) > 0) {
         newPaid += parseFloat(addPayment);
-      } else if (status === 'COMPLETED' && paidAmount === undefined) {
+      } else if (status === 'COMPLETED') {
         newPaid = newTotal;
       }
 
-      if (status === 'COMPLETED' && newPaid < newTotal && paidAmount === undefined) {
+      const prelimRemaining = Math.max(0, newTotal - newPaid);
+      const newStatus = status || (prelimRemaining <= 0 ? 'COMPLETED' : existing.status);
+
+      if (newStatus === 'COMPLETED') {
         newPaid = newTotal;
       }
 
       const newRemaining = Math.max(0, newTotal - newPaid);
-      const newStatus = status || (newRemaining <= 0 ? 'COMPLETED' : existing.status);
 
       const updateData = {
         totalAmount: newTotal,

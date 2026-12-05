@@ -168,6 +168,12 @@ export const AccountingClients = ({ layaways = [], onRefresh }) => {
 
     setIsSubmitting(true);
     try {
+      const totalNum = parseFloat(editFormState.total);
+      const paidNum =
+        editFormState.status === 'COMPLETED'
+          ? totalNum
+          : parseFloat(editFormState.paidAmount) || 0;
+
       const res = await fetch(`/api/admin/layaways/${editFormState.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -175,8 +181,8 @@ export const AccountingClients = ({ layaways = [], onRefresh }) => {
           customerName: editFormState.name,
           customerPhone: editFormState.phone,
           productDetails: editFormState.details,
-          totalAmount: parseFloat(editFormState.total),
-          paidAmount: parseFloat(editFormState.paidAmount) || 0,
+          totalAmount: totalNum,
+          paidAmount: paidNum,
           type: editFormState.type,
           status: editFormState.status,
           dueDate: editFormState.dueDate || null,
