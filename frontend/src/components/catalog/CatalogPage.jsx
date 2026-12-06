@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Filter, ChevronRight, X, PackageX } from 'lucide-react';
+import { Filter, ChevronRight, X, PackageX, Lock, ShieldAlert } from 'lucide-react';
 import ProductCard from '../home/ProductCard';
 import Skeleton from '../ui/Skeleton';
 import Button from '../ui/Button';
 import CatalogSidebar from './subcomponents/CatalogSidebar';
 import CatalogToolbar from './subcomponents/CatalogToolbar';
+import { useAgeGateStore } from '../../store/ageGateStore';
 
 export const CatalogPage = ({
   initialCategory = null,
@@ -32,7 +33,25 @@ export const CatalogPage = ({
 
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
+  const { isAdultVerified, promptAgeGate } = useAgeGateStore();
+  const activeCategoryObj = categories.find((c) => c.slug === selectedCategory);
+  const activeSubcategories = activeCategoryObj?.subcategories || [];
+  const isAdultSlugSelected = Boolean(
+    activeCategoryObj?.isAdult ||
+      (selectedCategory &&
+        (selectedCategory.includes('bienestar-intimo') || selectedCategory.includes('adult')))
+  );
+  const isAdultLocked = isAdultSlugSelected && !isAdultVerified;
+
   const fetchProducts = useCallback(async () => {
+    if (isAdultLocked) {
+      setProducts([]);
+      setTotalPages(1);
+      setTotalProducts(0);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     try {
       const params = new URLSearchParams({
@@ -41,6 +60,9 @@ export const CatalogPage = ({
         sort: sortBy
       });
 
+      if (!isAdultVerified) {
+        params.append('isAdult', 'false');
+      }
       if (selectedCategory) params.append('category', selectedCategory);
       if (selectedSubcategory) params.append('subcategory', selectedSubcategory);
       if (searchQuery.trim()) params.append('search', searchQuery.trim());
@@ -77,16 +99,21 @@ export const CatalogPage = ({
     priceRange,
     maxDbPrice,
     onlyInStock,
-    onlyOnSale
+    onlyOnSale,
+    isAdultVerified,
+    isAdultLocked
   ]);
 
   useEffect(() => {
-    if (initialCategory) {
-      setSelectedCategory(initialCategory);
-      setSelectedSubcategory(null);
-      setCurrentPage(1);
-    }
+    setSelectedCategory(initialCategory || null);
+    setSelectedSubcategory(null);
+    setCurrentPage(1);
   }, [initialCategory]);
+
+  useEffect(() => {
+    setSearchQuery(initialSearch || '');
+    setCurrentPage(1);
+  }, [initialSearch]);
 
   useEffect(() => {
     fetchProducts();
@@ -103,8 +130,23 @@ export const CatalogPage = ({
     setCurrentPage(1);
   };
 
-  const activeCategoryObj = categories.find((c) => c.slug === selectedCategory);
-  const activeSubcategories = activeCategoryObj?.subcategories || [];
+  const handleSidebarCategory = (slug) => {
+    if (!slug) {
+      setSelectedCategory(null);
+      setSelectedSubcategory(null);
+      setCurrentPage(1);
+      return;
+    }
+    const cat = categories.find((c) => c.slug === slug);
+    const isAdultCat = Boolean(cat?.isAdult || slug.includes('bienestar-intimo'));
+    if (isAdultCat && !isAdultVerified) {
+      promptAgeGate({ type: 'category', catSlug: slug });
+      return;
+    }
+    setSelectedCategory(selectedCategory === slug ? null : slug);
+    setSelectedSubcategory(null);
+    setCurrentPage(1);
+  };
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-8 select-none">
@@ -160,6 +202,7 @@ export const CatalogPage = ({
             categories={categories}
             selectedCategory={selectedCategory}
             setSelectedCategory={setSelectedCategory}
+            onCategorySelect={handleSidebarCategory}
             selectedSubcategory={selectedSubcategory}
             setSelectedSubcategory={setSelectedSubcategory}
             activeSubcategories={activeSubcategories}
@@ -233,8 +276,34 @@ export const CatalogPage = ({
             </div>
           )}
 
-          {/* Skeletons o Grid de Productos */}
-          {loading ? (
+          {/* Bloqueo +18, Skeletons o Grid de Productos */}
+          {isAdultLocked ? (
+            <div className="text-center py-16 px-6 space-y-4 rounded-3xl bg-night-900/70 border border-gold-DEFAULT/30">
+              <div className="w-16 h-16 rounded-full bg-gold-DEFAULT/15 border border-gold-DEFAULT/40 flex items-center justify-center mx-auto text-gold-bright">
+                <Lock className="w-7 h-7" />
+              </div>
+              <h3 className="font-serif text-xl sm:text-2xl font-bold text-text-primary">
+                Sección Exclusiva para Mayores de 18 Años
+              </h3>
+              <p className="text-xs sm:text-sm text-text-secondary max-w-md mx-auto leading-relaxed">
+                Por protección y normativa vigente, los artículos de Bienestar Íntimo están ocultos
+                hasta confirmar que eres mayor de edad (+18).
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  icon={ShieldAlert}
+                  onClick={() => promptAgeGate({ type: 'category', catSlug: selectedCategory })}
+                >
+                  Confirmar mayoría de edad (+18)
+                </Button>
+                <Button variant="ghost" size="sm" onClick={handleResetFilters}>
+                  Ver resto del catálogo
+                </Button>
+              </div>
+            </div>
+          ) : loading ? (
             <div
               className={`grid gap-4 sm:gap-6 ${
                 viewMode === 'grid' ? 'grid-cols-2 md:grid-cols-3 xl:grid-cols-4' : 'grid-cols-1'
@@ -350,6 +419,10 @@ export const CatalogPage = ({
                 categories={categories}
                 selectedCategory={selectedCategory}
                 setSelectedCategory={setSelectedCategory}
+                onCategorySelect={(slug) => {
+                  handleSidebarCategory(slug);
+                  setIsMobileFilterOpen(false);
+                }}
                 selectedSubcategory={selectedSubcategory}
                 setSelectedSubcategory={setSelectedSubcategory}
                 activeSubcategories={activeSubcategories}

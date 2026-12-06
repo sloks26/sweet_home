@@ -1,10 +1,20 @@
 import React, { useState } from 'react';
 import { Instagram, Mail, CheckCircle2, ArrowRight } from 'lucide-react';
 import Button from '../ui/Button';
+import LegalConsentCheckboxes from '../ui/LegalConsentCheckboxes';
+import { mergeLegalPolicies } from '../../utils/legalDefaults';
 
-export const InstagramFeedSection = () => {
+export const InstagramFeedSection = ({ storeSettings, legalPolicies, onOpenLegalDoc }) => {
   const [email, setEmail] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+
+  const instaHandle = storeSettings?.social?.instagram?.handle || '@sweethomeandboutiquecr';
+  const instaUrl =
+    storeSettings?.social?.instagram?.url || 'https://instagram.com/sweethomeandboutiquecr';
 
   const instaPhotos = [
     {
@@ -29,10 +39,42 @@ export const InstagramFeedSection = () => {
     }
   ];
 
-  const handleSubscribe = (e) => {
+  const handleSubscribe = async (e) => {
     e.preventDefault();
-    if (!email) return;
-    setSubscribed(true);
+    setErrorMsg('');
+    if (!email.trim()) return;
+    if (!acceptedTerms || !acceptedPrivacy) {
+      setErrorMsg('Debes aceptar los Términos y la Política de Privacidad para suscribirte.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const legal = mergeLegalPolicies(legalPolicies);
+      const res = await fetch('/api/legal/consent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          eventType: 'NEWSLETTER',
+          email: email.trim(),
+          acceptedTerms: true,
+          acceptedPrivacy: true,
+          legalDocsVersion: legal.legalVersion
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        setErrorMsg(data.message || 'No se pudo completar tu suscripción.');
+        return;
+      }
+      setSubscribed(true);
+      setAcceptedTerms(false);
+      setAcceptedPrivacy(false);
+    } catch {
+      setErrorMsg('Error de conexión al registrar tu suscripción.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -45,17 +87,26 @@ export const InstagramFeedSection = () => {
           </span>
           <h2 className="font-serif text-3xl sm:text-4xl font-bold text-text-primary">
             Síguenos en Instagram{' '}
-            <span className="text-gold-gradient font-script text-4xl sm:text-5xl">
-              @sweethomeboutiquecr
-            </span>
+            <a
+              href={instaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-gold-gradient font-script text-4xl sm:text-5xl inline-block px-2 -mx-1 hover:brightness-110 transition-all"
+            >
+              {instaHandle}
+            </a>
           </h2>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
           {instaPhotos.map((photo, idx) => (
-            <div
+            <a
               key={idx}
-              className="group relative aspect-square rounded-2xl overflow-hidden bg-night-950 border border-gold-DEFAULT/20"
+              href={instaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${photo.alt} en Instagram ${instaHandle}`}
+              className="group relative aspect-square rounded-2xl overflow-hidden bg-night-950 border border-gold-DEFAULT/20 block"
             >
               <img
                 src={photo.url}
@@ -65,7 +116,7 @@ export const InstagramFeedSection = () => {
               <div className="absolute inset-0 bg-night-950/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-gold-light">
                 <Instagram className="w-8 h-8 drop-shadow-md" />
               </div>
-            </div>
+            </a>
           ))}
         </div>
       </div>
@@ -93,21 +144,41 @@ export const InstagramFeedSection = () => {
             <span>¡Gracias por suscribirte! Ya puedes usar el cupón BIENVENIDA10.</span>
           </div>
         ) : (
-          <form
-            onSubmit={handleSubscribe}
-            className="flex flex-col sm:flex-row w-full md:w-auto gap-2.5"
-          >
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Escribe tu correo electrónico..."
-              required
-              className="px-4 py-3 rounded-xl bg-night-950 border border-gold-DEFAULT/30 text-text-primary placeholder:text-text-muted text-sm focus:outline-none focus:border-gold-DEFAULT focus:ring-2 focus:ring-gold-DEFAULT/25 min-w-[260px]"
+          <form onSubmit={handleSubscribe} className="flex flex-col w-full md:w-auto max-w-md gap-3">
+            {errorMsg && (
+              <p className="text-xs text-status-error bg-status-error/10 border border-status-error/30 rounded-xl px-3 py-2">
+                {errorMsg}
+              </p>
+            )}
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Escribe tu correo electrónico..."
+                required
+                className="px-4 py-3 rounded-xl bg-night-950 border border-gold-DEFAULT/30 text-text-primary placeholder:text-text-muted text-sm focus:outline-none focus:border-gold-DEFAULT focus:ring-2 focus:ring-gold-DEFAULT/25 min-w-[240px] flex-1"
+              />
+              <Button
+                type="submit"
+                variant="glowGold"
+                size="md"
+                iconRight={ArrowRight}
+                isLoading={submitting}
+              >
+                Suscribirme
+              </Button>
+            </div>
+            <LegalConsentCheckboxes
+              acceptedTerms={acceptedTerms}
+              setAcceptedTerms={setAcceptedTerms}
+              acceptedPrivacy={acceptedPrivacy}
+              setAcceptedPrivacy={setAcceptedPrivacy}
+              onOpenLegalDoc={onOpenLegalDoc}
+              variant="dark"
+              idPrefix="newsletter"
+              compact
             />
-            <Button type="submit" variant="glowGold" size="md" iconRight={ArrowRight}>
-              Suscribirme
-            </Button>
           </form>
         )}
       </div>

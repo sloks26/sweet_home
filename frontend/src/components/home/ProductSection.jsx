@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { Sparkles, Flame, Award, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import ProductCard from './ProductCard';
 import QuickViewModal from './QuickViewModal';
+import { useAgeGateStore } from '../../store/ageGateStore';
 
 export const ProductSection = ({
   products = [],
@@ -12,16 +13,21 @@ export const ProductSection = ({
   const [activeTab, setActiveTab] = useState('new'); // 'new', 'bestseller', 'offers'
   const [quickViewProduct, setQuickViewProduct] = useState(null);
   const scrollContainerRef = useRef(null);
+  const { isAdultVerified, promptAgeGate } = useAgeGateStore();
+
+  const safeProducts = isAdultVerified
+    ? products
+    : products.filter((p) => !p.isAdult && !p.category?.isAdult);
 
   // Filtrar según la pestaña activa
-  const filteredProducts = products.filter((p) => {
+  const filteredProducts = safeProducts.filter((p) => {
     if (activeTab === 'new') return p.isNew;
     if (activeTab === 'bestseller') return p.isBestSeller;
     if (activeTab === 'offers') return p.compareAtPrice && p.compareAtPrice > p.price;
     return true;
   });
 
-  const displayProducts = filteredProducts.length > 0 ? filteredProducts : products;
+  const displayProducts = filteredProducts.length > 0 ? filteredProducts : safeProducts;
 
   const tabs = [
     { id: 'new', label: 'Novedades', icon: Sparkles, desc: 'Recién llegados a la boutique' },
@@ -111,7 +117,13 @@ export const ProductSection = ({
               >
                 <ProductCard
                   product={product}
-                  onQuickView={(p) => setQuickViewProduct(p)}
+                  onQuickView={(p) => {
+                    if ((p?.isAdult || p?.category?.isAdult) && !isAdultVerified) {
+                      promptAgeGate({ type: 'product', product: p });
+                      return;
+                    }
+                    setQuickViewProduct(p);
+                  }}
                   onClick={(p) => onSelectProduct && onSelectProduct(p)}
                 />
               </div>

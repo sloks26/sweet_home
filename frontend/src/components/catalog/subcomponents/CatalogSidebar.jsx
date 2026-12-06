@@ -8,6 +8,7 @@ export const CatalogSidebar = ({
   categories = [],
   selectedCategory,
   setSelectedCategory,
+  onCategorySelect,
   selectedSubcategory,
   setSelectedSubcategory,
   activeSubcategories = [],
@@ -86,8 +87,12 @@ export const CatalogSidebar = ({
               <button
                 key={cat.id || cat.slug}
                 onClick={() => {
-                  setSelectedCategory(isSelected ? null : cat.slug);
-                  setSelectedSubcategory(null);
+                  if (onCategorySelect) {
+                    onCategorySelect(cat.slug);
+                  } else {
+                    setSelectedCategory(isSelected ? null : cat.slug);
+                    setSelectedSubcategory(null);
+                  }
                 }}
                 className={`w-full text-left px-3 py-1.5 rounded-xl text-xs transition-all flex items-center justify-between cursor-pointer ${
                   isSelected

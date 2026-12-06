@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { Star, Send, CheckCircle2, MessageSquarePlus } from 'lucide-react';
 import Button from '../../ui/Button';
+import LegalConsentCheckboxes from '../../ui/LegalConsentCheckboxes';
+import { mergeLegalPolicies } from '../../../utils/legalDefaults';
 
-export const ProductInfoTabs = ({ product }) => {
+export const ProductInfoTabs = ({ product, legalPolicies, onOpenLegalDoc }) => {
   const [activeTab, setActiveTab] = useState('description');
 
   // Formulario para dejar reseña del producto
@@ -11,6 +13,8 @@ export const ProductInfoTabs = ({ product }) => {
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -26,8 +30,14 @@ export const ProductInfoTabs = ({ product }) => {
       return;
     }
 
+    if (!acceptedTerms || !acceptedPrivacy) {
+      setErrorMsg('Debes aceptar los Términos y la Política de Privacidad para enviar tu opinión.');
+      return;
+    }
+
     setSubmitting(true);
     try {
+      const legal = mergeLegalPolicies(legalPolicies);
       const res = await fetch(`/api/products/${product.id}/reviews`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -35,7 +45,10 @@ export const ProductInfoTabs = ({ product }) => {
           customerName: customerName.trim(),
           customerLocation: customerLocation.trim() || 'Costa Rica',
           rating,
-          comment: comment.trim()
+          comment: comment.trim(),
+          acceptedTerms,
+          acceptedPrivacy,
+          legalDocsVersion: legal.legalVersion
         })
       });
       const data = await res.json();
@@ -45,6 +58,8 @@ export const ProductInfoTabs = ({ product }) => {
         setCustomerLocation('');
         setRating(5);
         setComment('');
+        setAcceptedTerms(false);
+        setAcceptedPrivacy(false);
       } else {
         setErrorMsg(data.message || 'No se pudo enviar tu opinión.');
       }
@@ -241,6 +256,17 @@ export const ProductInfoTabs = ({ product }) => {
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="¿Qué te pareció este producto? *"
                   className="w-full rounded-xl bg-night-950 border border-night-700 px-3 py-2 text-xs text-text-primary focus:border-gold-DEFAULT focus:outline-none"
+                />
+
+                <LegalConsentCheckboxes
+                  acceptedTerms={acceptedTerms}
+                  setAcceptedTerms={setAcceptedTerms}
+                  acceptedPrivacy={acceptedPrivacy}
+                  setAcceptedPrivacy={setAcceptedPrivacy}
+                  onOpenLegalDoc={onOpenLegalDoc}
+                  variant="dark"
+                  idPrefix="product-review"
+                  compact
                 />
 
                 <Button

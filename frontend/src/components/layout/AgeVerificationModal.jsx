@@ -2,15 +2,38 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShieldAlert, CheckCircle, ArrowLeft } from 'lucide-react';
 import { useAgeGateStore } from '../../store/ageGateStore';
+import { mergeLegalPolicies } from '../../utils/legalDefaults';
 import Button from '../ui/Button';
 
-export const AgeVerificationModal = () => {
-  const { isModalOpen, verifyAge, closeModal } = useAgeGateStore();
+export const AgeVerificationModal = ({ legalPolicies, onVerified }) => {
+  const { isModalOpen, pendingDestination, verifyAge, closeModal } = useAgeGateStore();
+  const legal = mergeLegalPolicies(legalPolicies);
+
+  const handleConfirm = async () => {
+    const destination = pendingDestination;
+    verifyAge();
+    try {
+      await fetch('/api/legal/consent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          eventType: 'AGE_GATE_18',
+          acceptedAge18: true,
+          legalDocsVersion: legal.legalVersion
+        })
+      });
+    } catch {
+      // Continuar sin bloquear navegación si falla el registro de red
+    }
+    if (onVerified) {
+      onVerified(destination);
+    }
+  };
 
   return (
     <AnimatePresence>
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[55] flex items-center justify-center p-4">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -35,10 +58,11 @@ export const AgeVerificationModal = () => {
               <span className="text-xs font-serif font-bold tracking-widest text-gold-bright uppercase block">
                 Verificación Requerida • +18 Años
               </span>
-              <h3 className="font-serif text-2xl font-bold text-text-primary">Bienestar Íntimo</h3>
-              <p className="text-xs text-text-secondary leading-relaxed">
-                Esta sección contiene productos de cuidado y bienestar destinados exclusivamente a
-                personas mayores de edad (+18).
+              <h3 className="font-serif text-2xl font-bold text-text-primary">
+                {legal.adultGateTitle}
+              </h3>
+              <p className="text-xs text-text-secondary leading-relaxed whitespace-pre-line">
+                {legal.adultGateText}
               </p>
             </div>
 
@@ -46,10 +70,7 @@ export const AgeVerificationModal = () => {
               <div className="flex items-center gap-1.5 text-gold-light font-semibold">
                 <span>🔒 Política de Discreción Sweet Home:</span>
               </div>
-              <p>
-                Tus pedidos se entregan en empaques neutros y discretos sin logos ni descripciones
-                explícitas para tu absoluta privacidad.
-              </p>
+              <p className="whitespace-pre-line">{legal.adultGateNotice}</p>
             </div>
 
             <div className="space-y-2.5 pt-2">
@@ -58,7 +79,7 @@ export const AgeVerificationModal = () => {
                 size="lg"
                 className="w-full"
                 icon={CheckCircle}
-                onClick={verifyAge}
+                onClick={handleConfirm}
               >
                 Soy mayor de 18 años
               </Button>

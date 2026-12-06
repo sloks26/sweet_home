@@ -2,6 +2,7 @@ import React from 'react';
 import { User, Truck, MapPin, ArrowRight } from 'lucide-react';
 import Input from '../../ui/Input';
 import Button from '../../ui/Button';
+import LegalConsentCheckboxes from '../../ui/LegalConsentCheckboxes';
 
 export const CR_PROVINCES = [
   'San José',
@@ -32,6 +33,11 @@ export const CheckoutStep1Customer = ({
   setDetails,
   notes,
   setNotes,
+  acceptedTerms,
+  setAcceptedTerms,
+  acceptedPrivacy,
+  setAcceptedPrivacy,
+  onOpenLegalDoc,
   itemsCount,
   subtotal,
   shippingCost,
@@ -296,6 +302,17 @@ export const CheckoutStep1Customer = ({
           <span className="text-gold-gradient text-lg">₡{orderTotal.toLocaleString('es-CR')}</span>
         </div>
       </div>
+
+      {/* Casillas legales separadas (Ley 8968 y Ley 7472 CR) */}
+      <LegalConsentCheckboxes
+        acceptedTerms={acceptedTerms}
+        setAcceptedTerms={setAcceptedTerms}
+        acceptedPrivacy={acceptedPrivacy}
+        setAcceptedPrivacy={setAcceptedPrivacy}
+        onOpenLegalDoc={onOpenLegalDoc}
+        variant="dark"
+        idPrefix="checkout"
+      />
 
       {/* Botón Siguiente */}
       <div className="flex justify-end gap-3 pt-2">

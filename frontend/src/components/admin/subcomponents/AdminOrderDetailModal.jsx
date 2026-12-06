@@ -62,11 +62,19 @@ export const AdminOrderDetailModal = ({
       <div className="space-y-6 text-xs text-text-primary">
         {/* Cabecera con Estado y Acciones Rápidas */}
         <div className="p-4 rounded-xl bg-night-950 border border-gold-DEFAULT/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {getStatusBadge(selectedOrder.status)}
             <span className="text-text-muted">
               Creado: {formatDateTimeCR(selectedOrder.createdAt)}
             </span>
+            {selectedOrder.termsAcceptedAt && (
+              <span
+                title={`IP: ${selectedOrder.consentIp || 'N/D'} • Versión: ${selectedOrder.legalDocsVersion || 'N/D'}`}
+                className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-semibold"
+              >
+                ✓ T&C y Privacidad aceptados ({selectedOrder.legalDocsVersion || 'CR'})
+              </span>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

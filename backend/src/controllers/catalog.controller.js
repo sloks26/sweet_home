@@ -7,6 +7,11 @@ import {
   createPublicTestimonial,
   createProductReview
 } from './reviews.controller.js';
+import {
+  extractRequestMeta,
+  getActiveLegalVersion,
+  saveConsentLog
+} from '../utils/legalConsent.js';
 
 export const catalogController = {
   /**
@@ -31,6 +36,7 @@ export const catalogController = {
         featuredProducts,
         ourStoryRecord,
         storeSettingsRecord,
+        legalPoliciesRecord,
         testimonials
       ] = await Promise.all([
         prisma.banner.findMany({
@@ -51,7 +57,7 @@ export const catalogController = {
           }
         }),
         prisma.product.findMany({
-          where: { isActive: true },
+          where: { isActive: true, isAdult: false },
           orderBy: [{ isFeatured: 'desc' }, { isBestSeller: 'desc' }, { createdAt: 'desc' }],
           take: 24,
           include: {
@@ -68,6 +74,7 @@ export const catalogController = {
         }),
         prisma.siteContent.findUnique({ where: { key: 'our_story' } }),
         prisma.siteContent.findUnique({ where: { key: 'store_settings' } }),
+        prisma.siteContent.findUnique({ where: { key: 'legal_policies' } }),
         fetchApprovedTestimonialsCombined()
       ]);
 
@@ -78,6 +85,7 @@ export const catalogController = {
       });
 
       const ourStory = ourStoryRecord ? JSON.parse(ourStoryRecord.data) : null;
+      const legalPolicies = legalPoliciesRecord ? JSON.parse(legalPoliciesRecord.data) : null;
       const storeSettings = storeSettingsRecord
         ? JSON.parse(storeSettingsRecord.data)
         : {
@@ -103,6 +111,7 @@ export const catalogController = {
         featuredProducts,
         ourStory,
         storeSettings,
+        legalPolicies,
         testimonials
       };
 
@@ -360,6 +369,67 @@ export const catalogController = {
     } catch (err) {
       console.error('Error al obtener contenido:', err);
       return res.status(500).json({ error: true, message: 'Error al obtener contenido' });
+    }
+  },
+
+  /**
+   * Registrar consentimiento auditable de formularios públicos (Newsletter, +18)
+   */
+  async recordLegalConsent(req, res) {
+    try {
+      const {
+        eventType,
+        email,
+        name,
+        acceptedTerms = false,
+        acceptedPrivacy = false,
+        acceptedAge18 = false,
+        legalDocsVersion
+      } = req.body || {};
+
+      if (!['NEWSLETTER', 'AGE_GATE_18'].includes(eventType)) {
+        return res.status(400).json({ error: true, message: 'Tipo de evento inválido.' });
+      }
+
+      if (eventType === 'NEWSLETTER') {
+        const cleanEmail = String(email || '').trim();
+        if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+          return res.status(400).json({ error: true, message: 'Correo electrónico inválido.' });
+        }
+        if (acceptedTerms !== true || acceptedPrivacy !== true) {
+          return res.status(400).json({
+            error: true,
+            message: 'Debes aceptar los Términos y la Política de Privacidad.'
+          });
+        }
+      }
+
+      if (eventType === 'AGE_GATE_18' && acceptedAge18 !== true) {
+        return res.status(400).json({ error: true, message: 'Confirmación de +18 requerida.' });
+      }
+
+      const { ipAddress, userAgent } = extractRequestMeta(req);
+      const activeVersion = legalDocsVersion || (await getActiveLegalVersion(prisma));
+
+      const entry = await saveConsentLog(prisma, {
+        eventType,
+        subjectEmail: email,
+        subjectName: name,
+        acceptedTerms: Boolean(acceptedTerms),
+        acceptedPrivacy: Boolean(acceptedPrivacy),
+        acceptedAge18: Boolean(acceptedAge18),
+        legalDocsVersion: activeVersion,
+        ipAddress,
+        userAgent
+      });
+
+      return res.status(201).json({
+        success: true,
+        data: { id: entry.id, legalDocsVersion: entry.legalDocsVersion, createdAt: entry.createdAt }
+      });
+    } catch (err) {
+      console.error('Error al registrar consentimiento:', err);
+      return res.status(500).json({ error: true, message: 'Error al registrar consentimiento.' });
     }
   },
 

@@ -1,9 +1,27 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { X, Truck, HelpCircle, FileText, Lock, MessageCircle } from 'lucide-react';
+import {
+  X,
+  Truck,
+  HelpCircle,
+  FileText,
+  Lock,
+  MessageCircle,
+  RefreshCw,
+  Cookie
+} from 'lucide-react';
+import { mergeLegalPolicies } from '../../utils/legalDefaults';
 
-export const InfoModal = ({ isOpen, onClose, topic = 'envios', storeSettings }) => {
+export const InfoModal = ({
+  isOpen,
+  onClose,
+  topic = 'envios',
+  storeSettings,
+  legalPolicies
+}) => {
   if (!isOpen) return null;
+
+  const legal = mergeLegalPolicies(legalPolicies);
 
   const sinpePhone = storeSettings?.sinpePhone || '6465-6625';
   const sinpeHolder = storeSettings?.sinpeHolder || 'Maureen Vanessa Sanchez Martinez';
@@ -141,44 +159,50 @@ export const InfoModal = ({ isOpen, onClose, topic = 'envios', storeSettings }) 
       title: 'Términos y Condiciones',
       icon: FileText,
       content: (
-        <div className="space-y-3 text-xs text-text-secondary leading-relaxed">
-          <p>
-            Bienvenido a Sweet Home & Boutique CR. Al realizar compras en nuestra plataforma aceptas
-            nuestras políticas de venta transparente y entrega garantizada en el territorio
-            costarricense.
-          </p>
-          <p>
-            1. <strong>Precios y Moneda:</strong> Todos los precios están expresados en colones
-            costarricenses (₡).
-            <br />
-            2. <strong>Confirmación de Pedidos:</strong> Los pedidos quedan en estado pendiente
-            hasta la verificación manual del comprobante de SINPE Móvil o Transferencia Bancaria.
-            <br />
-            3. <strong>Disponibilidad de Inventario:</strong> Los productos se reservan por un plazo
-            máximo de 24 horas a la espera del comprobante de pago.
-            <br />
-            4. <strong>Garantía de Satisfacción:</strong> Si un artículo presenta defecto de fábrica
-            al momento de la entrega, te lo reemplazamos o reintegramos de inmediato coordinando por
-            nuestro WhatsApp oficial.
+        <div className="space-y-3 text-xs text-text-secondary leading-relaxed max-h-[60vh] overflow-y-auto pr-1">
+          <div className="whitespace-pre-line">{legal.termsText}</div>
+          <p className="text-[11px] text-text-muted pt-2 border-t border-night-700/60">
+            Versión vigente: <strong className="text-gold-light">{legal.legalVersion}</strong>
+            {legal.updatedAt ? ` • Actualizado: ${legal.updatedAt}` : ''}
           </p>
         </div>
       )
     },
     privacidad: {
-      title: 'Política de Privacidad',
+      title: 'Política de Privacidad (Ley 8968 CR)',
       icon: Lock,
       content: (
-        <div className="space-y-3 text-xs text-text-secondary leading-relaxed">
-          <p>
-            En Sweet Home & Boutique CR respetamos y protegemos la privacidad de nuestras clientas.
-            Tus datos personales (nombre, teléfono, correo y dirección de entrega) son utilizados
-            exclusivamente para coordinar el despacho de tus paquetes y brindarte asesoría de
-            compra.
+        <div className="space-y-3 text-xs text-text-secondary leading-relaxed max-h-[60vh] overflow-y-auto pr-1">
+          <div className="whitespace-pre-line">{legal.privacyText}</div>
+          <p className="text-[11px] text-text-muted pt-2 border-t border-night-700/60">
+            Versión vigente: <strong className="text-gold-light">{legal.legalVersion}</strong>
+            {legal.updatedAt ? ` • Actualizado: ${legal.updatedAt}` : ''}
           </p>
-          <p>
-            No compartimos ni comercializamos tu información con terceros bajo ninguna
-            circunstancia. Toda la comunicación de pago se maneja de forma segura y directa por
-            canales oficiales.
+        </div>
+      )
+    },
+    reembolsos: {
+      title: 'Cambios, Garantías y Reembolsos',
+      icon: RefreshCw,
+      content: (
+        <div className="space-y-3 text-xs text-text-secondary leading-relaxed max-h-[60vh] overflow-y-auto pr-1">
+          <div className="whitespace-pre-line">{legal.refundsText}</div>
+          <p className="text-[11px] text-text-muted pt-2 border-t border-night-700/60">
+            Versión vigente: <strong className="text-gold-light">{legal.legalVersion}</strong>
+            {legal.updatedAt ? ` • Actualizado: ${legal.updatedAt}` : ''}
+          </p>
+        </div>
+      )
+    },
+    cookies: {
+      title: 'Política de Cookies y Almacenamiento',
+      icon: Cookie,
+      content: (
+        <div className="space-y-3 text-xs text-text-secondary leading-relaxed max-h-[60vh] overflow-y-auto pr-1">
+          <div className="whitespace-pre-line">{legal.cookiesText}</div>
+          <p className="text-[11px] text-text-muted pt-2 border-t border-night-700/60">
+            Versión vigente: <strong className="text-gold-light">{legal.legalVersion}</strong>
+            {legal.updatedAt ? ` • Actualizado: ${legal.updatedAt}` : ''}
           </p>
         </div>
       )
@@ -189,7 +213,7 @@ export const InfoModal = ({ isOpen, onClose, topic = 'envios', storeSettings }) 
   const Icon = currentTopic.icon;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-night-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div className="fixed inset-0 z-[60] overflow-y-auto bg-night-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}

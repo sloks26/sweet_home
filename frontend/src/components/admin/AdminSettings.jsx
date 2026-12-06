@@ -13,8 +13,9 @@ import Input from '../ui/Input';
 import WhatsAppIcon from '../ui/WhatsAppIcon';
 import PaymentPreviewBox from './subcomponents/PaymentPreviewBox';
 import ShippingSettingsSection from './subcomponents/ShippingSettingsSection';
+import AdminLegalSection from './subcomponents/AdminLegalSection';
 
-export const AdminSettings = ({ onSaveSuccess }) => {
+export const AdminSettings = ({ onSaveSuccess, onLegalSaveSuccess }) => {
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
@@ -477,6 +478,9 @@ export const AdminSettings = ({ onSaveSuccess }) => {
           </Button>
         </div>
       </form>
+
+      {/* Sección Editable de Textos Legales y Verificación +18 */}
+      <AdminLegalSection onSaveSuccess={onLegalSaveSuccess} />
     </div>
   );
 };

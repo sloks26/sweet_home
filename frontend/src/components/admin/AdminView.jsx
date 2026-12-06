@@ -20,7 +20,8 @@ export const AdminView = ({
   handleExitAdmin,
   authUser,
   handleLogout,
-  setStoreSettings
+  setStoreSettings,
+  setLegalPolicies
 }) => {
   const [orderFilter, setOrderFilter] = useState('ALL');
   const [productStockFilter, setProductStockFilter] = useState('');
@@ -71,6 +72,9 @@ export const AdminView = ({
             <AdminSettings
               onSaveSuccess={(payload) =>
                 setStoreSettings((prev) => ({ ...(prev || {}), ...payload }))
+              }
+              onLegalSaveSuccess={(legalPayload) =>
+                setLegalPolicies && setLegalPolicies(legalPayload)
               }
             />
           )}

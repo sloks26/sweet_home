@@ -224,6 +224,11 @@ model Order {
   expiresAt           DateTime?     // Límite para subir pago antes de liberar stock
   voucherReceivedAt   DateTime?
   paymentConfirmedAt  DateTime?
+  legalDocsVersion    String?       // Versión de Términos y Privacidad aceptada
+  termsAcceptedAt     DateTime?     // Fecha/hora exacta aceptación Términos y Reembolsos
+  privacyAcceptedAt   DateTime?     // Fecha/hora exacta aceptación Privacidad (Ley 8968)
+  consentIp           String?       // IP de origen registrada al aceptar
+  consentUserAgent    String?       // Navegador/dispositivo al aceptar
   userId              String?   @db.ObjectId
   createdAt           DateTime      @default(now())
   updatedAt           DateTime      @updatedAt
@@ -384,4 +389,26 @@ model Layaway {
   updatedAt       DateTime  @updatedAt
 
   @@map("layaways")
+}
+
+// -------------------------------------------------------------
+// BITÁCORA AUDITABLE DE CONSENTIMIENTO LEGAL (LEY 8968 / LEY 7472 CR)
+// -------------------------------------------------------------
+model ConsentLog {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  eventType        String   // CHECKOUT, NEWSLETTER, REVIEW, TESTIMONIAL, AGE_GATE_18
+  subjectEmail     String?
+  subjectName      String?
+  orderId          String?  @db.ObjectId
+  acceptedTerms    Boolean  @default(false)
+  acceptedPrivacy  Boolean  @default(false)
+  acceptedAge18    Boolean  @default(false)
+  legalDocsVersion String
+  ipAddress        String?
+  userAgent        String?
+  createdAt        DateTime @default(now())
+
+  @@index([eventType, createdAt])
+  @@index([subjectEmail])
+  @@map("consent_logs")
 }

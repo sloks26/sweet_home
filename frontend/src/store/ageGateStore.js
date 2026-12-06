@@ -8,7 +8,7 @@ export const useAgeGateStore = create(
       isModalOpen: false,
       pendingDestination: null,
 
-      verifyAge: () => set({ isAdultVerified: true, isModalOpen: false }),
+      verifyAge: () => set({ isAdultVerified: true, isModalOpen: false, pendingDestination: null }),
       promptAgeGate: (destination = null) =>
         set({ isModalOpen: true, pendingDestination: destination }),
       closeModal: () => set({ isModalOpen: false, pendingDestination: null }),

@@ -19,6 +19,7 @@ export const Footer = ({
   onOpenAdminLogin,
   onOpenTracking,
   onOpenInfo,
+  onSelectCategory,
   authUser,
   storeSettings
 }) => {
@@ -177,21 +178,40 @@ export const Footer = ({
             <ul className="space-y-2 text-xs">
               {categories.slice(0, 6).map((cat) => (
                 <li key={cat.id || cat.slug}>
-                  <a
-                    href={`#${cat.slug}`}
-                    className="hover:text-gold-light hover:translate-x-1 transition-all inline-block"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (onSelectCategory) {
+                        onSelectCategory(cat.slug);
+                      } else if (typeof window !== 'undefined') {
+                        window.location.hash = `catalogo/${cat.slug}`;
+                      }
+                    }}
+                    className="hover:text-gold-light hover:translate-x-1 transition-all inline-flex items-center gap-1.5 text-left cursor-pointer"
                   >
-                    {cat.name}
-                  </a>
+                    <span>{cat.name}</span>
+                    {cat.isAdult && (
+                      <span className="px-1 py-0.5 rounded text-[9px] font-bold bg-nebula-magenta/20 text-nebula-light border border-nebula-magenta/40">
+                        +18
+                      </span>
+                    )}
+                  </button>
                 </li>
               ))}
               <li>
-                <a
-                  href="#catalogo"
-                  className="text-gold-bright hover:text-gold-light font-semibold"
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onSelectCategory) {
+                      onSelectCategory(null);
+                    } else if (typeof window !== 'undefined') {
+                      window.location.hash = 'catalogo';
+                    }
+                  }}
+                  className="text-gold-bright hover:text-gold-light font-semibold cursor-pointer text-left"
                 >
                   Ver todas las categorías →
-                </a>
+                </button>
               </li>
             </ul>
           </div>
@@ -241,10 +261,26 @@ export const Footer = ({
               </li>
               <li>
                 <button
+                  onClick={() => onOpenInfo && onOpenInfo('reembolsos')}
+                  className="hover:text-gold-light transition-colors text-left"
+                >
+                  Cambios y Reembolsos
+                </button>
+              </li>
+              <li>
+                <button
                   onClick={() => onOpenInfo && onOpenInfo('privacidad')}
                   className="hover:text-gold-light transition-colors text-left"
                 >
                   Política de Privacidad
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => onOpenInfo && onOpenInfo('cookies')}
+                  className="hover:text-gold-light transition-colors text-left"
+                >
+                  Política de Cookies
                 </button>
               </li>
             </ul>

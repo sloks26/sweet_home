@@ -7,8 +7,15 @@ import CheckoutStep1Customer from './subcomponents/CheckoutStep1Customer';
 import CheckoutStep2Payment from './subcomponents/CheckoutStep2Payment';
 import CheckoutStep3Confirmation from './subcomponents/CheckoutStep3Confirmation';
 import { copyToClipboard } from '../../utils/clipboard';
+import { mergeLegalPolicies } from '../../utils/legalDefaults';
 
-export const CheckoutModal = ({ isOpen, onClose, storeSettings }) => {
+export const CheckoutModal = ({
+  isOpen,
+  onClose,
+  storeSettings,
+  legalPolicies,
+  onOpenLegalDoc
+}) => {
   const { items, getSubtotal, clearCart } = useCartStore();
   const subtotal = getSubtotal();
 
@@ -31,6 +38,8 @@ export const CheckoutModal = ({ isOpen, onClose, storeSettings }) => {
   const [district, setDistrict] = useState('');
   const [details, setDetails] = useState('');
   const [notes, setNotes] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
 
   const [paymentMethod, setPaymentMethod] = useState('SINPE_MOVIL');
   const [voucherNotes, setVoucherNotes] = useState('');
@@ -87,14 +96,30 @@ export const CheckoutModal = ({ isOpen, onClose, storeSettings }) => {
       }
     }
 
+    if (!acceptedTerms || !acceptedPrivacy) {
+      setErrorMessage(
+        'Debes aceptar los Términos y Condiciones y la Política de Privacidad para continuar.'
+      );
+      return;
+    }
+
     setStep(2);
   };
 
   const handleCreateOrder = async () => {
+    if (!acceptedTerms || !acceptedPrivacy) {
+      setErrorMessage(
+        'Debes aceptar los Términos y Condiciones y la Política de Privacidad para confirmar.'
+      );
+      setStep(1);
+      return;
+    }
+
     setIsSubmitting(true);
     setErrorMessage('');
 
     try {
+      const legal = mergeLegalPolicies(legalPolicies);
       const payload = {
         customerName: customerName.trim(),
         customerEmail: customerEmail.trim(),
@@ -111,6 +136,9 @@ export const CheckoutModal = ({ isOpen, onClose, storeSettings }) => {
             : undefined,
         paymentMethod,
         notes: notes.trim() || undefined,
+        acceptedTerms,
+        acceptedPrivacy,
+        legalDocsVersion: legal.legalVersion,
         items: items.map((it) => ({
           id: it.productId,
           name: it.name,
@@ -253,6 +281,11 @@ export const CheckoutModal = ({ isOpen, onClose, storeSettings }) => {
               setDetails={setDetails}
               notes={notes}
               setNotes={setNotes}
+              acceptedTerms={acceptedTerms}
+              setAcceptedTerms={setAcceptedTerms}
+              acceptedPrivacy={acceptedPrivacy}
+              setAcceptedPrivacy={setAcceptedPrivacy}
+              onOpenLegalDoc={onOpenLegalDoc}
               itemsCount={items.length}
               subtotal={subtotal}
               shippingCost={shippingCost}

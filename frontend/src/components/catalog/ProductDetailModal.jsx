@@ -18,7 +18,15 @@ import ProductInfoTabs from './subcomponents/ProductInfoTabs';
 import { useCartStore } from '../../store/cartStore';
 import { useWishlistStore } from '../../store/wishlistStore';
 
-export const ProductDetailModal = ({ isOpen, onClose, product, onBuyNow, storeSettings }) => {
+export const ProductDetailModal = ({
+  isOpen,
+  onClose,
+  product,
+  onBuyNow,
+  storeSettings,
+  legalPolicies,
+  onOpenLegalDoc
+}) => {
   const [quantity, setQuantity] = useState(1);
   const [selectedVariants, setSelectedVariants] = useState({});
   const [addedToCartSuccess, setAddedToCartSuccess] = useState(false);
@@ -378,7 +386,11 @@ export const ProductDetailModal = ({ isOpen, onClose, product, onBuyNow, storeSe
             </div>
 
             {/* Pestañas inferiores */}
-            <ProductInfoTabs product={product} />
+            <ProductInfoTabs
+              product={product}
+              legalPolicies={legalPolicies}
+              onOpenLegalDoc={onOpenLegalDoc}
+            />
           </div>
         </motion.div>
       </div>

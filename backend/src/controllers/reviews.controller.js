@@ -1,4 +1,9 @@
 import prisma from '../config/prisma.js';
+import {
+  extractRequestMeta,
+  getActiveLegalVersion,
+  saveConsentLog
+} from '../utils/legalConsent.js';
 
 export async function fetchApprovedTestimonialsCombined() {
   const [approvedTestimonials, approvedProductReviews] = await Promise.all([
@@ -44,12 +49,27 @@ export async function getTestimonials(req, res) {
 
 export async function createPublicTestimonial(req, res) {
   try {
-    const { clientName, clientLocation, rating = 5, comment } = req.body || {};
+    const {
+      clientName,
+      clientLocation,
+      rating = 5,
+      comment,
+      acceptedTerms,
+      acceptedPrivacy,
+      legalDocsVersion
+    } = req.body || {};
 
     if (!clientName || !String(clientName).trim() || !comment || !String(comment).trim()) {
       return res.status(400).json({
         error: true,
         message: 'Por favor ingresa tu nombre y tu comentario.'
+      });
+    }
+
+    if (acceptedTerms !== true || acceptedPrivacy !== true) {
+      return res.status(400).json({
+        error: true,
+        message: 'Debes aceptar los Términos y Condiciones y la Política de Privacidad.'
       });
     }
 
@@ -76,6 +96,18 @@ export async function createPublicTestimonial(req, res) {
       }
     });
 
+    const { ipAddress, userAgent } = extractRequestMeta(req);
+    const activeVersion = legalDocsVersion || (await getActiveLegalVersion(prisma));
+    await saveConsentLog(prisma, {
+      eventType: 'TESTIMONIAL',
+      subjectName: clientName,
+      acceptedTerms: true,
+      acceptedPrivacy: true,
+      legalDocsVersion: activeVersion,
+      ipAddress,
+      userAgent
+    });
+
     return res.status(201).json({
       success: true,
       message:
@@ -94,7 +126,15 @@ export async function createPublicTestimonial(req, res) {
 export async function createProductReview(req, res) {
   try {
     const { productId } = req.params;
-    const { customerName, customerLocation, rating = 5, comment } = req.body || {};
+    const {
+      customerName,
+      customerLocation,
+      rating = 5,
+      comment,
+      acceptedTerms,
+      acceptedPrivacy,
+      legalDocsVersion
+    } = req.body || {};
 
     if (
       !productId ||
@@ -106,6 +146,13 @@ export async function createProductReview(req, res) {
       return res.status(400).json({
         error: true,
         message: 'Por favor ingresa tu nombre y tu comentario sobre el producto.'
+      });
+    }
+
+    if (acceptedTerms !== true || acceptedPrivacy !== true) {
+      return res.status(400).json({
+        error: true,
+        message: 'Debes aceptar los Términos y Condiciones y la Política de Privacidad.'
       });
     }
 
@@ -130,6 +177,18 @@ export async function createProductReview(req, res) {
         comment: cleanComment.slice(0, 800),
         isApproved: false // Pendiente de moderación por la dueña
       }
+    });
+
+    const { ipAddress, userAgent } = extractRequestMeta(req);
+    const activeVersion = legalDocsVersion || (await getActiveLegalVersion(prisma));
+    await saveConsentLog(prisma, {
+      eventType: 'REVIEW',
+      subjectName: customerName,
+      acceptedTerms: true,
+      acceptedPrivacy: true,
+      legalDocsVersion: activeVersion,
+      ipAddress,
+      userAgent
     });
 
     return res.status(201).json({

@@ -11,8 +11,10 @@ import {
   X
 } from 'lucide-react';
 import Button from '../ui/Button';
+import LegalConsentCheckboxes from '../ui/LegalConsentCheckboxes';
+import { mergeLegalPolicies } from '../../utils/legalDefaults';
 
-export const TestimonialsSection = ({ testimonials = [] }) => {
+export const TestimonialsSection = ({ testimonials = [], legalPolicies, onOpenLegalDoc }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -23,6 +25,8 @@ export const TestimonialsSection = ({ testimonials = [] }) => {
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -57,8 +61,14 @@ export const TestimonialsSection = ({ testimonials = [] }) => {
       return;
     }
 
+    if (!acceptedTerms || !acceptedPrivacy) {
+      setErrorMsg('Debes aceptar los Términos y la Política de Privacidad para enviar tu reseña.');
+      return;
+    }
+
     setSubmitting(true);
     try {
+      const legal = mergeLegalPolicies(legalPolicies);
       const res = await fetch('/api/testimonials', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -66,7 +76,10 @@ export const TestimonialsSection = ({ testimonials = [] }) => {
           clientName: clientName.trim(),
           clientLocation: clientLocation.trim() || 'Costa Rica',
           rating,
-          comment: comment.trim()
+          comment: comment.trim(),
+          acceptedTerms,
+          acceptedPrivacy,
+          legalDocsVersion: legal.legalVersion
         })
       });
       const data = await res.json();
@@ -76,6 +89,8 @@ export const TestimonialsSection = ({ testimonials = [] }) => {
         setClientLocation('');
         setRating(5);
         setComment('');
+        setAcceptedTerms(false);
+        setAcceptedPrivacy(false);
       } else {
         setErrorMsg(data.message || 'No se pudo enviar tu reseña.');
       }
@@ -344,6 +359,17 @@ export const TestimonialsSection = ({ testimonials = [] }) => {
                   className="w-full rounded-xl border border-[#DFCEDA] bg-[#FCF9FB] px-3.5 py-2.5 text-xs text-[#1A0D26] focus:border-gold-dark focus:outline-none"
                 />
               </div>
+
+              <LegalConsentCheckboxes
+                acceptedTerms={acceptedTerms}
+                setAcceptedTerms={setAcceptedTerms}
+                acceptedPrivacy={acceptedPrivacy}
+                setAcceptedPrivacy={setAcceptedPrivacy}
+                onOpenLegalDoc={onOpenLegalDoc}
+                variant="light"
+                idPrefix="testimonial"
+                compact
+              />
 
               <div className="flex items-center justify-end gap-2.5 pt-2">
                 <button

@@ -291,15 +291,15 @@ export const HeroCarousel = ({ banners = [], isMenuOpen = false, onSelectCategor
               </picture>
             )}
 
-            {/* Degradado cinematográfico para legibilidad editorial */}
-            <div className="absolute inset-0 bg-gradient-to-r from-night-950/90 via-night-950/60 to-night-950/20 sm:to-transparent pointer-events-none" />
-            <div className="absolute inset-0 bg-gradient-to-t from-night-950/80 via-transparent to-black/20 pointer-events-none" />
+            {/* Degradado cinematográfico: en móvil deja despejada toda la mitad superior del video; en PC protege el lateral izquierdo */}
+            <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-night-950/90 via-night-950/60 to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-night-950/95 via-night-950/55 via-45% to-transparent sm:from-night-950/80 sm:via-transparent sm:to-black/20 pointer-events-none" />
 
-            {/* Contenido de la Diapositiva */}
-            <div className="relative z-10 h-full max-w-7xl mx-auto px-4 sm:px-12 flex flex-col justify-center">
-              <div className="max-w-2xl space-y-3 sm:space-y-4">
+            {/* Contenido de la Diapositiva: abajo en móvil para mostrar el video arriba, centrado en PC */}
+            <div className="relative z-10 h-full max-w-7xl mx-auto px-4 sm:px-12 flex flex-col justify-end pb-6 sm:pb-0 sm:justify-center">
+              <div className="max-w-2xl space-y-2 sm:space-y-4">
                 {useSyncedSceneCopy ? (
-                  <div className="min-h-[190px] sm:min-h-[250px] flex flex-col justify-center">
+                  <div className="min-h-[122px] sm:min-h-[250px] flex flex-col justify-end sm:justify-center">
                     <AnimatePresence mode="wait" initial={false}>
                       <motion.div
                         key={currentVideoScene.key}
@@ -307,12 +307,12 @@ export const HeroCarousel = ({ banners = [], isMenuOpen = false, onSelectCategor
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -5 }}
                         transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                        className="space-y-3 sm:space-y-4"
+                        className="space-y-1.5 sm:space-y-4"
                       >
-                        <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.15] tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+                        <h1 className="font-serif text-[22px] sm:text-5xl lg:text-6xl font-bold text-white leading-[1.12] sm:leading-[1.15] tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
                           <span className="block">{currentVideoScene.prefix}</span>
-                          <span className="block my-0.5 sm:my-1">
-                            <span className="font-script text-gold-shimmer text-4xl sm:text-7xl lg:text-8xl font-normal inline-block sm:whitespace-nowrap px-4 sm:px-6 py-2 sm:py-3 -mx-4 sm:-mx-6 -my-2 sm:-my-3 leading-[1.3] drop-shadow-[0_2px_14px_rgba(242,193,78,0.38)]">
+                          <span className="block my-0 sm:my-1">
+                            <span className="font-script text-gold-shimmer text-[33px] sm:text-7xl lg:text-8xl font-normal inline-block sm:whitespace-nowrap px-3 sm:px-6 py-0.5 sm:py-3 -mx-3 sm:-mx-6 -my-0.5 sm:-my-3 leading-[1.2] sm:leading-[1.3] drop-shadow-[0_2px_14px_rgba(242,193,78,0.38)]">
                               {currentVideoScene.script}
                             </span>
                           </span>
@@ -322,7 +322,7 @@ export const HeroCarousel = ({ banners = [], isMenuOpen = false, onSelectCategor
                             - Sweet Home & Boutique CR | Tienda en Línea Costa Rica
                           </span>
                         </h1>
-                        <p className="font-sans text-xs sm:text-base text-white/95 font-medium leading-relaxed max-w-lg drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
+                        <p className="font-sans text-[11px] sm:text-base text-white/95 font-medium leading-snug sm:leading-relaxed max-w-lg line-clamp-2 sm:line-clamp-none drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
                           {currentVideoScene.subtitle}
                         </p>
                       </motion.div>
@@ -331,7 +331,7 @@ export const HeroCarousel = ({ banners = [], isMenuOpen = false, onSelectCategor
                 ) : (
                   <>
                     {isFirst ? (
-                      <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.15] tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+                      <h1 className="font-serif text-[22px] sm:text-5xl lg:text-6xl font-bold text-white leading-[1.12] sm:leading-[1.15] tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
                         {renderEditorialHeadline(slide.title)}
                         <span className="sr-only">
                           {' '}
@@ -339,24 +339,25 @@ export const HeroCarousel = ({ banners = [], isMenuOpen = false, onSelectCategor
                         </span>
                       </h1>
                     ) : (
-                      <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.15] tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+                      <h2 className="font-serif text-[22px] sm:text-5xl lg:text-6xl font-bold text-white leading-[1.12] sm:leading-[1.15] tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
                         {renderEditorialHeadline(slide.title)}
                       </h2>
                     )}
 
                     {slide.subtitle && (
-                      <p className="font-sans text-xs sm:text-base text-white/95 font-medium leading-relaxed max-w-lg drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
+                      <p className="font-sans text-[11px] sm:text-base text-white/95 font-medium leading-snug sm:leading-relaxed max-w-lg line-clamp-2 sm:line-clamp-none drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
                         {slide.subtitle}
                       </p>
                     )}
                   </>
                 )}
 
-                <div className="pt-2 flex flex-wrap items-center gap-3 sm:gap-4">
+                <div className="pt-1 sm:pt-2 flex flex-nowrap items-center gap-2 sm:gap-4">
                   <Button
                     variant="glowGold"
                     size="lg"
                     iconRight={ArrowRight}
+                    className="!text-[13px] sm:!text-base !px-3.5 sm:!px-6 !py-2.5 sm:!py-3.5 !gap-1.5 sm:!gap-2.5 whitespace-nowrap shrink-0"
                     onClick={() => {
                       if (activeCtaLink.startsWith('#')) {
                         const el = document.querySelector(activeCtaLink);
@@ -378,6 +379,7 @@ export const HeroCarousel = ({ banners = [], isMenuOpen = false, onSelectCategor
                   <Button
                     variant="glow"
                     size="lg"
+                    className="!text-[13px] sm:!text-base !px-3.5 sm:!px-6 !py-2.5 sm:!py-3.5 !gap-1.5 sm:!gap-2.5 whitespace-nowrap shrink-0"
                     onClick={() => {
                       const el = document.querySelector('#nuestra-historia');
                       if (el) el.scrollIntoView({ behavior: 'smooth' });

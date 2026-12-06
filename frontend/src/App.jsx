@@ -14,6 +14,8 @@ import BenefitsSection from './components/home/BenefitsSection';
 import TestimonialsSection from './components/home/TestimonialsSection';
 import InstagramFeedSection from './components/home/InstagramFeedSection';
 import { defaultCategories, loadHomeCache, saveHomeCache } from './utils/homeCache';
+import { useAgeGateStore } from './store/ageGateStore';
+import { mergeLegalPolicies } from './utils/legalDefaults';
 const AdminLoginModal = lazy(() => import('./components/admin/AdminLoginModal'));
 const AdminView = lazy(() => import('./components/admin/AdminView'));
 const CatalogPage = lazy(() => import('./components/catalog/CatalogPage'));
@@ -33,6 +35,8 @@ export function App() {
   const [ourStory, setOurStory] = useState(initialCache?.ourStory || null);
   const [testimonials, setTestimonials] = useState(initialCache?.testimonials || []);
   const [storeSettings, setStoreSettings] = useState(initialCache?.storeSettings || null);
+  const [legalPolicies, setLegalPolicies] = useState(initialCache?.legalPolicies || null);
+  const activeLegalPolicies = mergeLegalPolicies(legalPolicies);
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
   const [authUser, setAuthUser] = useState(null);
 
@@ -83,6 +87,7 @@ export function App() {
           if (res.data.ourStory) setOurStory(res.data.ourStory);
           if (Array.isArray(res.data.testimonials)) setTestimonials(res.data.testimonials);
           if (res.data.storeSettings) setStoreSettings(res.data.storeSettings);
+          if (res.data.legalPolicies) setLegalPolicies(res.data.legalPolicies);
         }
       })
       .catch((err) => console.warn('Error al cargar datos del Home:', err));
@@ -141,12 +146,27 @@ export function App() {
           if (res.data.ourStory) setOurStory(res.data.ourStory);
           if (Array.isArray(res.data.testimonials)) setTestimonials(res.data.testimonials);
           if (res.data.storeSettings) setStoreSettings(res.data.storeSettings);
+          if (res.data.legalPolicies) setLegalPolicies(res.data.legalPolicies);
         }
       })
       .catch(() => {});
   };
 
+  const isAdultCategorySlug = useCallback(
+    (slug) => {
+      if (!slug) return false;
+      const cat = categories.find((c) => c.slug === slug);
+      return Boolean(cat?.isAdult || slug.includes('bienestar-intimo') || slug.includes('adult'));
+    },
+    [categories]
+  );
+
   const handleSelectCategory = (catSlug, subSlug = null, search = '') => {
+    const { isAdultVerified, promptAgeGate } = useAgeGateStore.getState();
+    if (isAdultCategorySlug(catSlug) && !isAdultVerified) {
+      promptAgeGate({ type: 'category', catSlug, subSlug, search: search || '' });
+      return;
+    }
     setCatalogCategory(catSlug);
     setCatalogSearch(search || '');
     setCurrentView('catalog');
@@ -155,8 +175,26 @@ export function App() {
   };
 
   const handleSelectProduct = (prod) => {
+    const { isAdultVerified, promptAgeGate } = useAgeGateStore.getState();
+    if ((prod?.isAdult || prod?.category?.isAdult) && !isAdultVerified) {
+      promptAgeGate({ type: 'product', product: prod });
+      return;
+    }
     setSelectedDetailProduct(prod);
     setIsDetailModalOpen(true);
+  };
+
+  const handleAgeVerified = (destination) => {
+    if (destination?.type === 'category') {
+      setCatalogCategory(destination.catSlug || null);
+      setCatalogSearch(destination.search || '');
+      setCurrentView('catalog');
+      window.location.hash = destination.catSlug ? `catalogo/${destination.catSlug}` : 'catalogo';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (destination?.type === 'product' && destination.product) {
+      setSelectedDetailProduct(destination.product);
+      setIsDetailModalOpen(true);
+    }
   };
 
   const handleNavigateHome = () => {
@@ -183,6 +221,9 @@ export function App() {
         const parts = hash.replace('#catalogo', '').replace(/^\//, '');
         setCatalogCategory(parts || null);
         setCurrentView('catalog');
+        if (isAdultCategorySlug(parts) && !useAgeGateStore.getState().isAdultVerified) {
+          useAgeGateStore.getState().promptAgeGate({ type: 'category', catSlug: parts });
+        }
       } else if (hash === '#seguimiento') {
         setIsTrackingModalOpen(true);
       } else if (hash === '#envios') {
@@ -193,13 +234,17 @@ export function App() {
         setInfoModalTopic('terminos');
       } else if (hash === '#privacidad') {
         setInfoModalTopic('privacidad');
+      } else if (hash === '#reembolsos') {
+        setInfoModalTopic('reembolsos');
+      } else if (hash === '#cookies') {
+        setInfoModalTopic('cookies');
       }
     };
 
     window.addEventListener('hashchange', handleHashChange);
     handleHashChange();
     return () => window.removeEventListener('hashchange', handleHashChange);
-  }, [authUser, isVerifyingAdminAuth]);
+  }, [authUser, isVerifyingAdminAuth, isAdultCategorySlug]);
 
   const handleLogout = async () => {
     try {
@@ -246,6 +291,7 @@ export function App() {
           authUser={authUser}
           handleLogout={handleLogout}
           setStoreSettings={setStoreSettings}
+          setLegalPolicies={setLegalPolicies}
         />
       </Suspense>
     );
@@ -322,10 +368,18 @@ export function App() {
               <BenefitsSection />
             </div>
             <div className="content-visibility-auto">
-              <TestimonialsSection testimonials={testimonials} />
+              <TestimonialsSection
+                testimonials={testimonials}
+                legalPolicies={activeLegalPolicies}
+                onOpenLegalDoc={setInfoModalTopic}
+              />
             </div>
             <div className="content-visibility-auto">
-              <InstagramFeedSection />
+              <InstagramFeedSection
+                storeSettings={storeSettings}
+                legalPolicies={activeLegalPolicies}
+                onOpenLegalDoc={setInfoModalTopic}
+              />
             </div>
           </main>
         )}
@@ -337,12 +391,13 @@ export function App() {
         onOpenAdminLogin={() => (authUser ? handleOpenAdminPanel() : setIsLoginModalOpen(true))}
         onOpenTracking={() => setIsTrackingModalOpen(true)}
         onOpenInfo={(t) => setInfoModalTopic(t)}
+        onSelectCategory={(slug) => handleSelectCategory(slug)}
         authUser={authUser}
         storeSettings={storeSettings}
       />
 
       <CartDrawer onOpenCheckout={() => setIsCheckoutOpen(true)} />
-      <AgeVerificationModal />
+      <AgeVerificationModal legalPolicies={activeLegalPolicies} onVerified={handleAgeVerified} />
       <WhatsAppFloatingBtn whatsapp={storeSettings?.whatsapp} />
 
       {/* Modales */}
@@ -352,6 +407,8 @@ export function App() {
             isOpen={isCheckoutOpen}
             onClose={() => setIsCheckoutOpen(false)}
             storeSettings={storeSettings}
+            legalPolicies={activeLegalPolicies}
+            onOpenLegalDoc={setInfoModalTopic}
           />
         )}
       </Suspense>
@@ -363,7 +420,9 @@ export function App() {
             onClose={() => setIsDetailModalOpen(false)}
             product={selectedDetailProduct}
             storeSettings={storeSettings}
-            onSelectRelated={(p) => setSelectedDetailProduct(p)}
+            legalPolicies={activeLegalPolicies}
+            onOpenLegalDoc={setInfoModalTopic}
+            onSelectRelated={(p) => handleSelectProduct(p)}
             onBuyNow={() => setIsCheckoutOpen(true)}
           />
         )}
@@ -389,9 +448,14 @@ export function App() {
             isOpen={!!infoModalTopic}
             topic={infoModalTopic}
             storeSettings={storeSettings}
+            legalPolicies={activeLegalPolicies}
             onClose={() => {
               setInfoModalTopic(null);
-              if (['#envios', '#faq', '#terminos', '#privacidad'].includes(window.location.hash)) {
+              if (
+                ['#envios', '#faq', '#terminos', '#privacidad', '#reembolsos', '#cookies'].includes(
+                  window.location.hash
+                )
+              ) {
                 window.history.pushState(null, '', window.location.pathname);
               }
             }}

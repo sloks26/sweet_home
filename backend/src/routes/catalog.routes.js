@@ -15,5 +15,6 @@ router.get('/content/:key', catalogController.getSiteContent);
 router.get('/testimonials', catalogController.getTestimonials);
 router.post('/testimonials', reviewSubmissionLimiter, catalogController.createPublicTestimonial);
 router.post('/products/:productId/reviews', reviewSubmissionLimiter, catalogController.createProductReview);
+router.post('/legal/consent', reviewSubmissionLimiter, catalogController.recordLegalConsent);
 
 export default router;

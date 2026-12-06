@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, X } from 'lucide-react';
+import { useAgeGateStore } from '../../../store/ageGateStore';
 
 export const HeaderSearchBar = ({
   onSelectCategory,
@@ -7,6 +8,7 @@ export const HeaderSearchBar = ({
   isMobileSearchOpen,
   setIsMobileSearchOpen
 }) => {
+  const isAdultVerified = useAgeGateStore((s) => s.isAdultVerified);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -29,7 +31,8 @@ export const HeaderSearchBar = ({
 
     setIsSearching(true);
     const delayDebounce = setTimeout(() => {
-      fetch(`/api/products?search=${encodeURIComponent(searchQuery)}&limit=5`)
+      const adultParam = isAdultVerified ? '' : '&isAdult=false';
+      fetch(`/api/products?search=${encodeURIComponent(searchQuery)}&limit=5${adultParam}`)
         .then((res) => res.json())
         .then((res) => {
           if (res.success) setSearchResults(res.data || []);
@@ -39,7 +42,7 @@ export const HeaderSearchBar = ({
     }, 250);
 
     return () => clearTimeout(delayDebounce);
-  }, [searchQuery]);
+  }, [searchQuery, isAdultVerified]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {

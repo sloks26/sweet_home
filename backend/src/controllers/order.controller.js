@@ -5,6 +5,11 @@ import path from 'path';
 import fs from 'fs';
 import prisma from '../config/prisma.js';
 import { config } from '../config/index.js';
+import {
+  extractRequestMeta,
+  getActiveLegalVersion,
+  saveConsentLog
+} from '../utils/legalConsent.js';
 
 const orderItemSchema = z.object({
   id: z.string(),
@@ -31,6 +36,17 @@ const createOrderSchema = z.object({
     .optional(),
   paymentMethod: z.enum(['SINPE_MOVIL', 'TRANSFER']),
   notes: z.string().optional(),
+  acceptedTerms: z.literal(true, {
+    errorMap: () => ({
+      message: 'Debes aceptar los Términos y Condiciones y la Política de Reembolsos.'
+    })
+  }),
+  acceptedPrivacy: z.literal(true, {
+    errorMap: () => ({
+      message: 'Debes aceptar la Política de Privacidad para continuar con tu pedido.'
+    })
+  }),
+  legalDocsVersion: z.string().max(40).optional(),
   items: z.array(orderItemSchema).min(1, 'El carrito debe tener al menos un producto')
 });
 
@@ -59,8 +75,13 @@ export const orderController = {
         shippingAddress,
         paymentMethod,
         notes,
+        legalDocsVersion: requestedVersion,
         items
       } = parsed.data;
+
+      const { ipAddress, userAgent } = extractRequestMeta(req);
+      const activeVersion = requestedVersion || (await getActiveLegalVersion(prisma));
+      const consentNow = new Date();
 
       // Generar número de orden aleatorio no consecutivo (ej. SH-2026-74912)
       const todayYear = new Date().getFullYear();
@@ -183,8 +204,8 @@ export const orderController = {
 
         const total = calculatedSubtotal + shippingCost;
 
-        // Crear la orden
-        return await tx.order.create({
+        // Crear la orden con trazabilidad legal exacta de Términos y Privacidad
+        const createdOrder = await tx.order.create({
           data: {
             orderNumber,
             status: 'PENDING_PAYMENT',
@@ -199,6 +220,11 @@ export const orderController = {
             total,
             notes: notes || null,
             expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 horas para enviar comprobante
+            legalDocsVersion: activeVersion,
+            termsAcceptedAt: consentNow,
+            privacyAcceptedAt: consentNow,
+            consentIp: ipAddress,
+            consentUserAgent: userAgent,
             items: {
               create: orderItemsData
             }
@@ -207,6 +233,20 @@ export const orderController = {
             items: true
           }
         });
+
+        await saveConsentLog(tx, {
+          eventType: 'CHECKOUT',
+          subjectEmail: customerEmail,
+          subjectName: customerName,
+          orderId: createdOrder.id,
+          acceptedTerms: true,
+          acceptedPrivacy: true,
+          legalDocsVersion: activeVersion,
+          ipAddress,
+          userAgent
+        });
+
+        return createdOrder;
       });
 
       const orderResponse = {
