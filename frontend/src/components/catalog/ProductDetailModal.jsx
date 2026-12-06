@@ -169,10 +169,10 @@ export const ProductDetailModal = ({
           {/* Botón Cerrar */}
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 z-20 p-2.5 rounded-full bg-night-950/80 border border-gold-DEFAULT/30 text-text-secondary hover:text-gold-light hover:border-gold-DEFAULT/70 transition-all shadow-md"
+            className="absolute top-3.5 right-3.5 z-20 p-1.5 rounded-full bg-night-950/85 border border-gold-DEFAULT/30 text-text-secondary hover:text-gold-light hover:border-gold-DEFAULT/70 transition-all shadow-md cursor-pointer"
             aria-label="Cerrar detalle"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
 
           <div className="overflow-y-auto flex-1 p-5 sm:p-8">
@@ -190,7 +190,7 @@ export const ProductDetailModal = ({
               {/* Información, variantes y compra */}
               <div className="lg:col-span-6 space-y-6">
                 {/* Categoría y SKU */}
-                <div className="flex items-center justify-between text-xs text-text-muted border-b border-night-700/60 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 pr-10 text-xs text-text-muted border-b border-night-700/60 pb-3">
                   <div className="flex items-center gap-2">
                     <span className="text-gold-bright uppercase tracking-wider font-semibold">
                       {product.category?.name || 'Boutique'}

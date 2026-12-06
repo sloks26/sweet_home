@@ -54,24 +54,26 @@ export const ProductGallery = ({
         <img
           src={currentImage.url}
           alt={currentImage.alt || productName}
-          className="relative z-10 w-full h-full object-contain p-2 transition-transform duration-300"
+          className={`relative z-10 w-full h-full object-contain p-2 transition-opacity duration-200 ${
+            isZooming ? 'md:opacity-0' : 'opacity-100'
+          }`}
         />
 
         {/* Lente de Zoom Ampliado en tiempo real */}
         {isZooming && (
           <div
-            className="absolute inset-0 pointer-events-none hidden md:block"
+            className="absolute inset-0 z-20 pointer-events-none hidden md:block bg-night-950"
             style={{
               backgroundImage: `url(${currentImage.url})`,
               backgroundPosition: `${zoomPosition.x}% ${zoomPosition.y}%`,
-              backgroundSize: '250%',
+              backgroundSize: '220%',
               backgroundRepeat: 'no-repeat'
             }}
           />
         )}
 
         {/* Badges Flotantes sobre la imagen */}
-        <div className="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none">
+        <div className="absolute top-3 left-3 z-30 flex flex-col gap-1.5 pointer-events-none">
           {hasDiscount && (
             <Badge variant="discount" size="sm">
               -{discountPercent}% OFF
@@ -90,11 +92,13 @@ export const ProductGallery = ({
         </div>
 
         {/* Indicador de ayuda para zoom en móvil/escritorio */}
-        <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-night-950/80 backdrop-blur-sm border border-gold-DEFAULT/20 text-[10px] text-text-muted flex items-center gap-1 pointer-events-none">
-          <Sparkles className="w-3 h-3 text-gold-bright" />
-          <span className="hidden md:inline">Pasa el cursor para hacer zoom</span>
-          <span className="md:hidden">Toca para explorar</span>
-        </div>
+        {!isZooming && (
+          <div className="absolute bottom-3 right-3 z-30 px-2.5 py-1 rounded-full bg-night-950/85 backdrop-blur-sm border border-gold-DEFAULT/25 text-[10px] text-text-secondary flex items-center gap-1 pointer-events-none">
+            <Sparkles className="w-3 h-3 text-gold-bright" />
+            <span className="hidden md:inline">Pasa el cursor para hacer zoom</span>
+            <span className="md:hidden">Toca para explorar</span>
+          </div>
+        )}
       </div>
 
       {/* Tira de Miniaturas */}
