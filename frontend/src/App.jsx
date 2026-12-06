@@ -16,14 +16,19 @@ import InstagramFeedSection from './components/home/InstagramFeedSection';
 import { defaultCategories, loadHomeCache, saveHomeCache } from './utils/homeCache';
 import { useAgeGateStore } from './store/ageGateStore';
 import { mergeLegalPolicies } from './utils/legalDefaults';
-const AdminLoginModal = lazy(() => import('./components/admin/AdminLoginModal'));
+import StoreModals from './components/layout/StoreModals';
 const AdminView = lazy(() => import('./components/admin/AdminView'));
 const CatalogPage = lazy(() => import('./components/catalog/CatalogPage'));
-const ProductDetailModal = lazy(() => import('./components/catalog/ProductDetailModal'));
-const FullStoryModal = lazy(() => import('./components/home/FullStoryModal'));
-const CheckoutModal = lazy(() => import('./components/checkout/CheckoutModal'));
-const OrderTrackingModal = lazy(() => import('./components/layout/OrderTrackingModal'));
-const InfoModal = lazy(() => import('./components/layout/InfoModal'));
+const WriteReviewPage = lazy(() => import('./components/home/WriteReviewPage'));
+
+const isReviewPath = () => {
+  if (typeof window === 'undefined') return false;
+  const path = decodeURIComponent(window.location.pathname || '')
+    .replace(/\/+$/, '')
+    .toLowerCase();
+  const h = decodeURIComponent(window.location.hash || '').toLowerCase();
+  return path === '/reseñas' || path === '/resenas' || h === '#reseñas' || h === '#resenas';
+};
 
 export function App() {
   const [initialCache] = useState(loadHomeCache);
@@ -41,7 +46,9 @@ export function App() {
   const [authUser, setAuthUser] = useState(null);
 
   // Estados de Navegación de Tienda
-  const [currentView, setCurrentView] = useState('home');
+  const [currentView, setCurrentView] = useState(() =>
+    isReviewPath() ? 'write-review' : 'home'
+  );
   const [catalogCategory, setCatalogCategory] = useState(null);
   const [catalogSearch, setCatalogSearch] = useState('');
   const [selectedDetailProduct, setSelectedDetailProduct] = useState(null);
@@ -170,6 +177,9 @@ export function App() {
     setCatalogCategory(catSlug);
     setCatalogSearch(search || '');
     setCurrentView('catalog');
+    if (window.location.pathname !== '/') {
+      window.history.replaceState(null, '', '/');
+    }
     window.location.hash = catSlug ? `catalogo/${catSlug}` : 'catalogo';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -201,14 +211,18 @@ export function App() {
     setCurrentView('home');
     setCatalogCategory(null);
     setCatalogSearch('');
-    if (window.location.hash.startsWith('#catalogo')) {
-      window.history.pushState(null, '', window.location.pathname);
+    if (window.location.pathname !== '/' || window.location.hash.startsWith('#catalogo') || isReviewPath()) {
+      window.history.pushState(null, '', '/');
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   useEffect(() => {
     const handleHashChange = () => {
+      if (isReviewPath()) {
+        setCurrentView('write-review');
+        return;
+      }
       const hash = window.location.hash;
       if (hash === '#admin') {
         if (authUser && (authUser.role === 'ADMIN' || authUser.role === 'STAFF')) {
@@ -242,8 +256,12 @@ export function App() {
     };
 
     window.addEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', handleHashChange);
     handleHashChange();
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+      window.removeEventListener('popstate', handleHashChange);
+    };
   }, [authUser, isVerifyingAdminAuth, isAdultCategorySlug]);
 
   const handleLogout = async () => {
@@ -318,7 +336,21 @@ export function App() {
 
       {/* VISTA DINÁMICA: CATÁLOGO O HOME */}
       <div className="pt-16 sm:pt-24 lg:pt-[134px]">
-        {currentView === 'catalog' ? (
+        {currentView === 'write-review' ? (
+          <Suspense
+            fallback={
+              <div className="min-h-[400px] flex items-center justify-center text-gold-light font-serif text-lg">
+                Cargando formulario de reseña...
+              </div>
+            }
+          >
+            <WriteReviewPage
+              legalPolicies={activeLegalPolicies}
+              onOpenLegalDoc={setInfoModalTopic}
+              onBackToHome={handleNavigateHome}
+            />
+          </Suspense>
+        ) : currentView === 'catalog' ? (
           <Suspense
             fallback={
               <div className="min-h-[500px] flex items-center justify-center text-gold-light font-serif text-lg">
@@ -368,11 +400,7 @@ export function App() {
               <BenefitsSection />
             </div>
             <div className="content-visibility-auto">
-              <TestimonialsSection
-                testimonials={testimonials}
-                legalPolicies={activeLegalPolicies}
-                onOpenLegalDoc={setInfoModalTopic}
-              />
+              <TestimonialsSection testimonials={testimonials} />
             </div>
             <div className="content-visibility-auto">
               <InstagramFeedSection
@@ -401,92 +429,27 @@ export function App() {
       <WhatsAppFloatingBtn whatsapp={storeSettings?.whatsapp} />
 
       {/* Modales */}
-      <Suspense fallback={null}>
-        {isCheckoutOpen && (
-          <CheckoutModal
-            isOpen={isCheckoutOpen}
-            onClose={() => setIsCheckoutOpen(false)}
-            storeSettings={storeSettings}
-            legalPolicies={activeLegalPolicies}
-            onOpenLegalDoc={setInfoModalTopic}
-          />
-        )}
-      </Suspense>
-
-      <Suspense fallback={null}>
-        {isDetailModalOpen && (
-          <ProductDetailModal
-            isOpen={isDetailModalOpen}
-            onClose={() => setIsDetailModalOpen(false)}
-            product={selectedDetailProduct}
-            storeSettings={storeSettings}
-            legalPolicies={activeLegalPolicies}
-            onOpenLegalDoc={setInfoModalTopic}
-            onSelectRelated={(p) => handleSelectProduct(p)}
-            onBuyNow={() => setIsCheckoutOpen(true)}
-          />
-        )}
-      </Suspense>
-
-      <Suspense fallback={null}>
-        {isTrackingModalOpen && (
-          <OrderTrackingModal
-            isOpen={isTrackingModalOpen}
-            onClose={() => {
-              setIsTrackingModalOpen(false);
-              if (window.location.hash === '#seguimiento') {
-                window.history.pushState(null, '', window.location.pathname);
-              }
-            }}
-          />
-        )}
-      </Suspense>
-
-      <Suspense fallback={null}>
-        {infoModalTopic && (
-          <InfoModal
-            isOpen={!!infoModalTopic}
-            topic={infoModalTopic}
-            storeSettings={storeSettings}
-            legalPolicies={activeLegalPolicies}
-            onClose={() => {
-              setInfoModalTopic(null);
-              if (
-                ['#envios', '#faq', '#terminos', '#privacidad', '#reembolsos', '#cookies'].includes(
-                  window.location.hash
-                )
-              ) {
-                window.history.pushState(null, '', window.location.pathname);
-              }
-            }}
-          />
-        )}
-      </Suspense>
-
-      <Suspense fallback={null}>
-        {isFullStoryOpen && (
-          <FullStoryModal
-            isOpen={isFullStoryOpen}
-            onClose={() => setIsFullStoryOpen(false)}
-            storyData={ourStory}
-          />
-        )}
-      </Suspense>
-
-      <Suspense fallback={null}>
-        {isLoginModalOpen && (
-          <AdminLoginModal
-            isOpen={isLoginModalOpen}
-            onClose={() => setIsLoginModalOpen(false)}
-            onLoginSuccess={(user) => {
-              setAuthUser(user);
-              if (user.role === 'ADMIN' || user.role === 'STAFF') {
-                handleOpenAdminPanel();
-              }
-            }}
-          />
-        )}
-      </Suspense>
+      <StoreModals
+        isCheckoutOpen={isCheckoutOpen}
+        setIsCheckoutOpen={setIsCheckoutOpen}
+        isDetailModalOpen={isDetailModalOpen}
+        setIsDetailModalOpen={setIsDetailModalOpen}
+        selectedDetailProduct={selectedDetailProduct}
+        handleSelectProduct={handleSelectProduct}
+        isTrackingModalOpen={isTrackingModalOpen}
+        setIsTrackingModalOpen={setIsTrackingModalOpen}
+        infoModalTopic={infoModalTopic}
+        setInfoModalTopic={setInfoModalTopic}
+        isFullStoryOpen={isFullStoryOpen}
+        setIsFullStoryOpen={setIsFullStoryOpen}
+        ourStory={ourStory}
+        isLoginModalOpen={isLoginModalOpen}
+        setIsLoginModalOpen={setIsLoginModalOpen}
+        setAuthUser={setAuthUser}
+        handleOpenAdminPanel={handleOpenAdminPanel}
+        storeSettings={storeSettings}
+        activeLegalPolicies={activeLegalPolicies}
+      />
     </div>
   );
 }

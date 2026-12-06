@@ -1,46 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Star,
-  ChevronLeft,
-  ChevronRight,
-  Sparkles,
-  Quote,
-  MessageSquarePlus,
-  CheckCircle2,
-  Send,
-  X
-} from 'lucide-react';
-import Button from '../ui/Button';
-import LegalConsentCheckboxes from '../ui/LegalConsentCheckboxes';
-import { mergeLegalPolicies } from '../../utils/legalDefaults';
+import { Star, ChevronLeft, ChevronRight, Sparkles, Quote } from 'lucide-react';
 
-export const TestimonialsSection = ({ testimonials = [], legalPolicies, onOpenLegalDoc }) => {
+export const TestimonialsSection = ({ testimonials = [] }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-
-  // Estado del formulario público para dejar reseña
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [clientName, setClientName] = useState('');
-  const [clientLocation, setClientLocation] = useState('');
-  const [rating, setRating] = useState(5);
-  const [hoverRating, setHoverRating] = useState(0);
-  const [comment, setComment] = useState('');
-  const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [submittedSuccess, setSubmittedSuccess] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
 
   const list = Array.isArray(testimonials) ? testimonials : [];
 
   // Autoplay suave cada 6 segundos cuando hay más de 1 reseña real
   useEffect(() => {
-    if (isPaused || list.length <= 1 || isFormOpen) return;
+    if (isPaused || list.length <= 1) return;
     const timer = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % list.length);
     }, 6000);
     return () => clearInterval(timer);
-  }, [isPaused, list.length, isFormOpen]);
+  }, [isPaused, list.length]);
 
   const handlePrev = () => {
     if (list.length === 0) return;
@@ -50,55 +24,6 @@ export const TestimonialsSection = ({ testimonials = [], legalPolicies, onOpenLe
   const handleNext = () => {
     if (list.length === 0) return;
     setCurrentIndex((prev) => (prev + 1) % list.length);
-  };
-
-  const handleSubmitReview = async (e) => {
-    e.preventDefault();
-    setErrorMsg('');
-
-    if (!clientName.trim() || !comment.trim()) {
-      setErrorMsg('Por favor completa tu nombre y tu comentario.');
-      return;
-    }
-
-    if (!acceptedTerms || !acceptedPrivacy) {
-      setErrorMsg('Debes aceptar los Términos y la Política de Privacidad para enviar tu reseña.');
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      const legal = mergeLegalPolicies(legalPolicies);
-      const res = await fetch('/api/testimonials', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          clientName: clientName.trim(),
-          clientLocation: clientLocation.trim() || 'Costa Rica',
-          rating,
-          comment: comment.trim(),
-          acceptedTerms,
-          acceptedPrivacy,
-          legalDocsVersion: legal.legalVersion
-        })
-      });
-      const data = await res.json();
-      if (data.success) {
-        setSubmittedSuccess(true);
-        setClientName('');
-        setClientLocation('');
-        setRating(5);
-        setComment('');
-        setAcceptedTerms(false);
-        setAcceptedPrivacy(false);
-      } else {
-        setErrorMsg(data.message || 'No se pudo enviar tu reseña.');
-      }
-    } catch (err) {
-      setErrorMsg('Error de conexión al enviar tu reseña.');
-    } finally {
-      setSubmitting(false);
-    }
   };
 
   const currentItem = list[currentIndex] || list[0] || null;
@@ -219,177 +144,6 @@ export const TestimonialsSection = ({ testimonials = [], legalPolicies, onOpenLe
                 compartir tu experiencia con nosotros!
               </p>
             </div>
-          )}
-        </div>
-
-        {/* Botón y Formulario para que el Cliente Real deje su Reseña */}
-        <div className="max-w-2xl mx-auto">
-          {submittedSuccess ? (
-            <div className="p-6 rounded-3xl bg-white border-2 border-emerald-500/40 shadow-md text-center space-y-3">
-              <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
-              <h4 className="font-serif text-xl font-bold text-[#1A0D26]">
-                ¡Muchas gracias por tu reseña!
-              </h4>
-              <p className="text-xs sm:text-sm text-[#5A4B69] max-w-md mx-auto">
-                Tu comentario fue enviado con éxito y será publicado en nuestra tienda una vez que
-                sea revisado por la administración.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSubmittedSuccess(false);
-                  setIsFormOpen(false);
-                }}
-                className="text-xs font-semibold text-galaxy-DEFAULT hover:underline pt-1 cursor-pointer"
-              >
-                Cerrar mensaje
-              </button>
-            </div>
-          ) : !isFormOpen ? (
-            <div className="text-center">
-              <button
-                type="button"
-                onClick={() => setIsFormOpen(true)}
-                className="btn-glow-border inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl text-xs sm:text-sm cursor-pointer"
-              >
-                <MessageSquarePlus className="w-4 h-4 pointer-events-none" />
-                <span>Escribir mi Reseña</span>
-              </button>
-            </div>
-          ) : (
-            <form
-              onSubmit={handleSubmitReview}
-              className="p-6 sm:p-8 rounded-3xl bg-white border border-[#E2CFE0] shadow-lg space-y-4 text-left"
-            >
-              <div className="flex items-center justify-between border-b border-[#F2E8F0] pb-3">
-                <div>
-                  <h4 className="font-serif text-lg sm:text-xl font-bold text-[#1A0D26]">
-                    Comparte tu experiencia
-                  </h4>
-                  <p className="text-xs text-[#685B78]">
-                    Tu opinión nos ayuda a seguir creciendo y brindando el mejor servicio.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsFormOpen(false)}
-                  className="p-1.5 rounded-full text-[#685B78] hover:text-[#1A0D26] hover:bg-[#F5ECF3] cursor-pointer"
-                  aria-label="Cerrar formulario"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              {errorMsg && (
-                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
-                  {errorMsg}
-                </div>
-              )}
-
-              {/* Selector de Estrellas */}
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#4A3B59]">
-                  Tu Calificación
-                </label>
-                <div className="flex items-center gap-1.5">
-                  {[1, 2, 3, 4, 5].map((star) => {
-                    const active = (hoverRating || rating) >= star;
-                    return (
-                      <button
-                        key={star}
-                        type="button"
-                        onClick={() => setRating(star)}
-                        onMouseEnter={() => setHoverRating(star)}
-                        onMouseLeave={() => setHoverRating(0)}
-                        className="p-1 transition-transform hover:scale-110 cursor-pointer"
-                        aria-label={`${star} estrellas`}
-                      >
-                        <Star
-                          className={`w-6 h-6 ${
-                            active ? 'fill-amber-400 text-amber-500' : 'text-[#D8C9D5]'
-                          }`}
-                        />
-                      </button>
-                    );
-                  })}
-                  <span className="ml-2 text-xs font-semibold text-[#5A4B69]">
-                    {rating} de 5 estrellas
-                  </span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-xs font-bold text-[#4A3B59] mb-1">
-                    Tu Nombre *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={clientName}
-                    onChange={(e) => setClientName(e.target.value)}
-                    placeholder="Ej: Valeria Morales"
-                    className="w-full rounded-xl border border-[#DFCEDA] bg-[#FCF9FB] px-3.5 py-2.5 text-xs text-[#1A0D26] focus:border-gold-dark focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-[#4A3B59] mb-1">
-                    Cantón o Provincia (Opcional)
-                  </label>
-                  <input
-                    type="text"
-                    value={clientLocation}
-                    onChange={(e) => setClientLocation(e.target.value)}
-                    placeholder="Ej: Heredia, Costa Rica"
-                    className="w-full rounded-xl border border-[#DFCEDA] bg-[#FCF9FB] px-3.5 py-2.5 text-xs text-[#1A0D26] focus:border-gold-dark focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#4A3B59] mb-1">
-                  Tu Comentario *
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  placeholder="Cuéntanos qué compraste y cómo fue tu experiencia..."
-                  className="w-full rounded-xl border border-[#DFCEDA] bg-[#FCF9FB] px-3.5 py-2.5 text-xs text-[#1A0D26] focus:border-gold-dark focus:outline-none"
-                />
-              </div>
-
-              <LegalConsentCheckboxes
-                acceptedTerms={acceptedTerms}
-                setAcceptedTerms={setAcceptedTerms}
-                acceptedPrivacy={acceptedPrivacy}
-                setAcceptedPrivacy={setAcceptedPrivacy}
-                onOpenLegalDoc={onOpenLegalDoc}
-                variant="light"
-                idPrefix="testimonial"
-                compact
-              />
-
-              <div className="flex items-center justify-end gap-2.5 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsFormOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-[#685B78] hover:bg-[#F5ECF3] cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="sm"
-                  icon={Send}
-                  isLoading={submitting}
-                >
-                  Enviar Reseña
-                </Button>
-              </div>
-            </form>
           )}
         </div>
       </div>

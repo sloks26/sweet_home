@@ -9,7 +9,9 @@ import {
   ShoppingBag,
   Store,
   Sparkles,
-  CheckCircle2
+  CheckCircle2,
+  Link2,
+  Copy
 } from 'lucide-react';
 import Button from '../ui/Button';
 import Badge from '../ui/Badge';
@@ -19,6 +21,19 @@ export const AdminReviews = ({ onReviewsUpdated }) => {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('PENDING'); // PENDING, APPROVED, ALL
   const [processingId, setProcessingId] = useState(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const shareReviewUrl = 'https://sweethomeandboutiquecr.com/reseñas';
+
+  const handleCopyReviewLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareReviewUrl);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2500);
+    } catch {
+      window.prompt('Copia el enlace para compartir con tus clientas:', shareReviewUrl);
+    }
+  };
 
   const fetchReviews = useCallback(async () => {
     setLoading(true);
@@ -118,6 +133,22 @@ export const AdminReviews = ({ onReviewsUpdated }) => {
 
         <Button variant="secondary" size="sm" icon={RefreshCw} onClick={fetchReviews}>
           Actualizar
+        </Button>
+      </div>
+
+      {/* Enlace directo compartible para clientas */}
+      <div className="p-4 rounded-2xl bg-night-900 border border-gold-DEFAULT/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 text-xs">
+          <Link2 className="w-4 h-4 text-gold-bright shrink-0" />
+          <div>
+            <span className="text-text-muted block text-[11px]">
+              Enlace directo para compartir por WhatsApp y recibir nuevas reseñas:
+            </span>
+            <span className="text-gold-light font-semibold break-all">{shareReviewUrl}</span>
+          </div>
+        </div>
+        <Button variant="primary" size="sm" icon={copiedLink ? Check : Copy} onClick={handleCopyReviewLink}>
+          {copiedLink ? '¡Enlace copiado!' : 'Copiar enlace'}
         </Button>
       </div>
 
