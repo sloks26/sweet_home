@@ -5,7 +5,7 @@ export const DEFAULT_LEGAL_POLICIES = {
 
 1. Precios y Moneda: Todos los precios se muestran en colones costarricenses (₡) e incluyen los impuestos de ley aplicables, salvo el costo de envío especificado antes de confirmar el pedido.
 2. Confirmación de Pago: Los pedidos realizados por SINPE Móvil o Transferencia Bancaria quedan sujetos a verificación del comprobante oficial. El inventario se reserva por un máximo de 24 horas mientras recibimos tu comprobante.
-3. Envíos y Entregas: Despachamos a todo Costa Rica mediante Correos de Costa Rica (2 a 4 días hábiles tras confirmar el pago) o mensajería Express en el GAM (24 a 48 horas hábiles), así como retiro en tienda previa coordinación.
+3. Envíos y Entregas: Despachamos a todo Costa Rica mediante Istmo Center (2 a 4 días hábiles tras confirmar el pago) o mensajería Express en el GAM (24 a 48 horas hábiles), así como retiro en tienda previa coordinación.
 4. Contenido +18: Los artículos de la categoría Bienestar Íntimo están dirigidos estrictamente a personas mayores de 18 años.`,
 
   privacyText: `En Sweet Home & Boutique CR protegemos tus datos personales conforme a la Ley N.º 8968 (Protección de la Persona frente al Tratamiento de sus Datos Personales — PRODHAB, Costa Rica):

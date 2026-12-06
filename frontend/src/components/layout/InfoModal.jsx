@@ -60,7 +60,7 @@ export const InfoModal = ({
           <div className="space-y-3 pt-2">
             <div className="p-3.5 rounded-2xl bg-night-950/80 border border-gold-DEFAULT/25 space-y-1">
               <span className="font-semibold text-gold-bright block text-sm">
-                Correos de Costa Rica (Todo el País)
+                Istmo Center (Todo el País)
               </span>
               <p>
                 • Tarifa estándar: {correosCostText} colones para cualquier provincia.
@@ -68,8 +68,8 @@ export const InfoModal = ({
                 compras de {freeThreshold} o más.
                 <br />
                 • Plazo de entrega: de 2 a 4 días hábiles una vez confirmado el pago.
-                <br />• Te compartimos tu número de guía para que rastrees tu paquete directamente
-                en correos.go.cr.
+                <br />• Te compartimos tu número de guía para darle seguimiento a tu paquete con
+                Istmo Center.
               </p>
             </div>
 

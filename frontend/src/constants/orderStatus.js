@@ -46,7 +46,7 @@ export const ORDER_STATUS_DETAILS = {
     shortLabel: 'Enviado',
     badgeClass: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
     dotClass: 'bg-cyan-400',
-    description: 'Despachado con número de guía de Correos o mensajero privado'
+    description: 'Despachado con número de guía de Istmo Center o mensajero privado'
   },
   [ORDER_STATUS.DELIVERED]: {
     label: 'Entregado a Satisfacción',

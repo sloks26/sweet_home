@@ -5,7 +5,7 @@ export const BenefitsSection = () => {
   const benefits = [
     {
       title: 'Envíos a Todo Costa Rica',
-      desc: 'Entregas seguras por Correos de Costa Rica y mensajería express en el GAM. Envío gratis en compras mayores a ₡35,000.',
+      desc: 'Entregas seguras por Istmo Center y mensajería express en el GAM. Envío gratis en compras mayores a ₡35,000.',
       icon: Truck
     },
     {

@@ -23,7 +23,7 @@ export const AdminOrderDispatchControl = ({
         <div className="space-y-2">
           <div>
             <label className="block text-[11px] font-medium text-text-secondary mb-1">
-              Número de Guía (Correos de CR / Mensajero)
+              Número de Guía (Istmo Center / Mensajero)
             </label>
             <input
               type="text"

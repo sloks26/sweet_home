@@ -5,7 +5,7 @@ export const HeaderPromoBar = ({ isScrolled, onOpenTracking, storeSettings }) =>
   const [promoMessageIndex, setPromoMessageIndex] = useState(0);
 
   const promoMessages = [
-    '✨ Envíos a todo Costa Rica por Correos de CR y Mensajería Express GAM',
+    '✨ Envíos a todo Costa Rica por Istmo Center y Mensajería Express GAM',
     '🎁 Envío GRATIS en pedidos superiores a ₡35,000 colones',
     '💜 Paga fácil y seguro con tu SINPE Móvil o Transferencia Bancaria',
     '🌸 Empacamos cada detalle con amor para ti o para tu persona especial'

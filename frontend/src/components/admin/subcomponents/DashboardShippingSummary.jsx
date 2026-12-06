@@ -7,9 +7,10 @@ export const DashboardShippingSummary = ({ orders = [], onNavigate }) => {
   const [copied, setCopied] = useState(false);
 
   // Clasificar pedidos por método de envío
-  const correosOrders = orders.filter((o) =>
-    (o.shippingMethod || '').toLowerCase().includes('correo')
-  );
+  const correosOrders = orders.filter((o) => {
+    const m = (o.shippingMethod || '').toLowerCase();
+    return m.includes('istmo') || m.includes('correo');
+  });
   const expressOrders = orders.filter(
     (o) =>
       (o.shippingMethod || '').toLowerCase().includes('mensajer') ||
@@ -62,7 +63,7 @@ export const DashboardShippingSummary = ({ orders = [], onNavigate }) => {
               Despachos y Envíos ({orders.length})
             </h3>
             <p className="text-xs text-text-secondary">
-              Paquetes listos para entrega por Correos de Costa Rica o mensajero.
+              Paquetes listos para entrega por Istmo Center o mensajero.
             </p>
           </div>
         </div>
@@ -84,7 +85,7 @@ export const DashboardShippingSummary = ({ orders = [], onNavigate }) => {
         <div className="p-3.5 rounded-xl bg-[#0D0518]/80 border border-white/[0.06] border-t-amber-400/25">
           <Mail className="w-4 h-4 mx-auto text-amber-300 mb-1" />
           <span className="text-lg font-extrabold text-white block">{correosOrders.length}</span>
-          <span className="text-[10px] text-text-muted block">Correos CR</span>
+          <span className="text-[10px] text-text-muted block">Istmo Center</span>
         </div>
         <div className="p-3.5 rounded-xl bg-[#0D0518]/80 border border-white/[0.06] border-t-sky-400/25">
           <Truck className="w-4 h-4 mx-auto text-sky-400 mb-1" />

@@ -70,12 +70,12 @@ export const ShippingSettingsSection = ({
           />
         </div>
 
-        {/* 2. Correos de Costa Rica */}
+        {/* 2. Istmo Center */}
         <div className="p-4 rounded-xl bg-night-900/80 border border-night-700 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-gold-bright uppercase tracking-wider flex items-center gap-1.5">
               <Truck className="w-3.5 h-3.5" />
-              2. Correos de Costa Rica
+              2. Istmo Center
             </span>
             <span className="text-[10px] text-sky-400 font-semibold px-2 py-0.5 rounded-full bg-sky-500/10 border border-sky-500/30">
               Nacional / Provincias
@@ -83,7 +83,7 @@ export const ShippingSettingsSection = ({
           </div>
 
           <Input
-            label="Tarifa Correos en Colones (₡)"
+            label="Tarifa Istmo Center en Colones (₡)"
             value={shippingCorreosCost}
             onChange={(e) => {
               setShippingCorreosCost(e.target.value);
@@ -94,7 +94,7 @@ export const ShippingSettingsSection = ({
           />
 
           <Input
-            label="Zonas y Tiempo de Entrega Correos"
+            label="Zonas y Tiempo de Entrega Istmo Center"
             value={shippingCorreosDesc}
             onChange={(e) => {
               setShippingCorreosDesc(e.target.value);

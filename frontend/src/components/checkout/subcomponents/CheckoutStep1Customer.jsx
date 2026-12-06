@@ -108,7 +108,7 @@ export const CheckoutStep1Customer = ({
         </h3>
 
         <div className="grid grid-cols-1 gap-2.5">
-          {/* Opción 1: Correos de Costa Rica */}
+          {/* Opción 1: Istmo Center */}
           <label
             className={`p-3.5 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${
               shippingMethod === 'CORREOS_CR'
@@ -127,7 +127,7 @@ export const CheckoutStep1Customer = ({
               />
               <div>
                 <div className="font-semibold text-xs text-text-primary flex items-center gap-2">
-                  <span>Correos de Costa Rica</span>
+                  <span>Istmo Center</span>
                   {isFreeShipping && (
                     <span className="px-2 py-0.5 rounded-full bg-status-success/20 text-status-success text-[10px] font-bold">
                       ¡Envío Gratis!

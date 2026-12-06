@@ -25,7 +25,7 @@ const createOrderSchema = z.object({
   customerName: z.string().min(2, 'El nombre es obligatorio'),
   customerEmail: z.string().email('Correo electrónico inválido'),
   customerPhone: z.string().min(8, 'Teléfono debe tener al menos 8 dígitos'),
-  shippingMethod: z.enum(['CORREOS_CR', 'EXPRESS_GAM', 'RETIRO_TIENDA']),
+  shippingMethod: z.enum(['CORREOS_CR', 'ISTMO_CENTER', 'EXPRESS_GAM', 'RETIRO_TIENDA']),
   shippingAddress: z
     .object({
       province: z.string().min(1, 'Provincia requerida'),
@@ -188,8 +188,8 @@ export const orderController = {
         let shippingCost = 0;
         let shippingMethodLabel = 'Retiro en Tienda Física';
 
-        if (shippingMethod === 'CORREOS_CR') {
-          shippingMethodLabel = 'Correos de Costa Rica';
+        if (shippingMethod === 'CORREOS_CR' || shippingMethod === 'ISTMO_CENTER') {
+          shippingMethodLabel = 'Istmo Center';
           shippingCost =
             calculatedSubtotal >= (shippingRates.freeShippingThreshold || 35000)
               ? 0

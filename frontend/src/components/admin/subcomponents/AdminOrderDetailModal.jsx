@@ -83,7 +83,7 @@ export const AdminOrderDetailModal = ({
               size="sm"
               icon={Printer}
               onClick={() => window.print()}
-              title="Imprimir hoja de despacho para Correos de CR / Mensajero"
+              title="Imprimir hoja de despacho para Istmo Center / Mensajero"
             >
               Imprimir Despacho
             </Button>

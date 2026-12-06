@@ -117,8 +117,8 @@ export const ProductInfoTabs = ({ product, legalPolicies, onOpenLegalDoc }) => {
       {activeTab === 'shipping' && (
         <div className="text-xs text-text-secondary space-y-3 font-sans">
           <p>
-            📦 <strong>Correos de Costa Rica:</strong> Entregas de 2 a 4 días hábiles en todo el
-            país con número de guía para seguimiento.
+            📦 <strong>Istmo Center:</strong> Entregas de 2 a 4 días hábiles en todo el país con
+            número de guía para seguimiento.
           </p>
           <p>
             🚚 <strong>Mensajería Express GAM:</strong> Disponible en el Gran Área Metropolitana
