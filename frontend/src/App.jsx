@@ -374,41 +374,29 @@ export function App() {
               onSelectCategory={handleSelectCategory}
             />
             <CategoryGrid categories={categories} onSelectCategory={handleSelectCategory} />
-            <div className="content-visibility-auto">
-              <ProductSection
-                products={products}
-                onSelectProduct={handleSelectProduct}
-                storeSettings={storeSettings}
-                onNavigateCatalog={() => {
-                  setCurrentView('catalog');
-                  setCatalogCategory(null);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-              />
-            </div>
-            <div className="content-visibility-auto">
-              <PromoBanner />
-            </div>
-            <div className="content-visibility-auto">
-              <OurStorySection
-                storyData={ourStory}
-                onOpenFullStory={() => setIsFullStoryOpen(true)}
-                authUser={authUser}
-              />
-            </div>
-            <div className="content-visibility-auto">
-              <BenefitsSection />
-            </div>
-            <div className="content-visibility-auto">
-              <TestimonialsSection testimonials={testimonials} />
-            </div>
-            <div className="content-visibility-auto">
-              <InstagramFeedSection
-                storeSettings={storeSettings}
-                legalPolicies={activeLegalPolicies}
-                onOpenLegalDoc={setInfoModalTopic}
-              />
-            </div>
+            <ProductSection
+              products={products}
+              onSelectProduct={handleSelectProduct}
+              storeSettings={storeSettings}
+              onNavigateCatalog={() => {
+                setCurrentView('catalog');
+                setCatalogCategory(null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+            <PromoBanner />
+            <OurStorySection
+              storyData={ourStory}
+              onOpenFullStory={() => setIsFullStoryOpen(true)}
+              authUser={authUser}
+            />
+            <BenefitsSection />
+            <TestimonialsSection testimonials={testimonials} />
+            <InstagramFeedSection
+              storeSettings={storeSettings}
+              legalPolicies={activeLegalPolicies}
+              onOpenLegalDoc={setInfoModalTopic}
+            />
           </main>
         )}
       </div>

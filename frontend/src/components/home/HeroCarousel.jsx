@@ -118,14 +118,16 @@ export const HeroCarousel = ({ banners = [], isMenuOpen = false, onSelectCategor
     return () => clearTimeout(timer);
   }, [currentIndex, isPaused, isMenuOpen, slides, failedVideos, prefersReducedMotion]);
 
-  // Transición suave de frases doradas cada 3.2 segundos (respetando prefers-reduced-motion)
+  // Transición suave de frases doradas cada 3.2 segundos (solo en slides estáticos sin video)
   useEffect(() => {
-    if (isPaused || isMenuOpen || prefersReducedMotion) return undefined;
+    const activeSlide = slides[currentIndex];
+    const hasVideo = Boolean(activeSlide?.videoUrl && !failedVideos[currentIndex]);
+    if (isPaused || isMenuOpen || prefersReducedMotion || hasVideo) return undefined;
     const phraseInterval = setInterval(() => {
       setPhraseTick((prev) => prev + 1);
     }, 3200);
     return () => clearInterval(phraseInterval);
-  }, [isPaused, isMenuOpen, prefersReducedMotion]);
+  }, [isPaused, isMenuOpen, prefersReducedMotion, slides, currentIndex, failedVideos]);
 
   const renderEditorialHeadline = (titleText) => {
     const rawTitle = String(titleText || '');
