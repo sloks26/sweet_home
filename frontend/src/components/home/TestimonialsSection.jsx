@@ -30,17 +30,11 @@ export const TestimonialsSection = ({ testimonials = [] }) => {
 
   return (
     <section
-      className="relative w-full bg-gradient-to-b from-[#F8ECF4] via-[#FDF7FA] to-[#F3E5EF] text-[#1A0D26] py-20 px-4 sm:px-8 border-b border-[#E7D4E1] overflow-hidden"
+      className="relative w-full bg-gradient-to-b from-[#FAF1F7] via-[#FDF8FB] to-[#F7ECF4] text-[#1A0D26] py-20 px-4 sm:px-8 border-b border-[#E7D4E1]"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      {/* Foco radial sutil detrás de la tarjeta */}
-      <div
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[280px] rounded-full bg-gold-light/15 blur-3xl"
-        aria-hidden="true"
-      />
-
-      <div className="relative z-10 max-w-5xl mx-auto space-y-10">
+      <div className="max-w-5xl mx-auto space-y-10">
         {/* Encabezado */}
         <div className="text-center space-y-2 max-w-2xl mx-auto">
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-galaxy-light uppercase tracking-widest">
@@ -60,16 +54,14 @@ export const TestimonialsSection = ({ testimonials = [] }) => {
         <div className="relative max-w-3xl mx-auto">
           {currentItem ? (
             <>
-              <div className="relative">
-                {/* Capa trasera de profundidad */}
+              <div className="relative p-8 sm:p-12 rounded-3xl bg-white border border-[#E6D4E0] shadow-[0_20px_45px_-18px_rgba(43,18,76,0.16)] flex flex-col items-center text-center space-y-6 overflow-hidden transition-all duration-500">
                 <div
-                  className="hidden sm:block absolute inset-x-5 -bottom-2.5 top-3 rounded-3xl bg-white/60 border border-[#E6D3E1] shadow-md pointer-events-none"
+                  className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-gold-DEFAULT/40 to-transparent"
                   aria-hidden="true"
                 />
-                <div className="relative z-10 p-8 sm:p-12 rounded-3xl bg-gradient-to-b from-white via-white to-[#FCF7FA] border border-[#E5D2DF] border-t-white shadow-[0_24px_55px_-18px_rgba(43,18,76,0.20),0_6px_18px_-6px_rgba(184,134,11,0.12)] flex flex-col items-center text-center space-y-6 overflow-hidden transition-all duration-500">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-[#FFFDF8] to-[#F7EAD2] border border-gold-DEFAULT/35 shadow-[0_8px_18px_-6px_rgba(184,134,11,0.3),inset_0_2px_4px_rgba(255,255,255,0.95)] flex items-center justify-center">
-                    <Quote className="w-6 h-6 text-[#A87708]" />
-                  </div>
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-b from-[#FFFDF8] to-[#F7EAD2] border border-gold-DEFAULT/35 shadow-[0_8px_18px_-6px_rgba(184,134,11,0.28),inset_0_2px_4px_rgba(255,255,255,0.95)] flex items-center justify-center">
+                  <Quote className="w-6 h-6 text-[#A87708]" />
+                </div>
 
                 <div className="flex items-center gap-1.5 text-gold-dark">
                   {[...Array(5)].map((_, i) => (
@@ -110,7 +102,6 @@ export const TestimonialsSection = ({ testimonials = [] }) => {
                     </span>
                   </div>
                 </div>
-                </div>
               </div>
 
               {list.length > 1 && (
@@ -149,23 +140,21 @@ export const TestimonialsSection = ({ testimonials = [] }) => {
               )}
             </>
           ) : (
-            <div className="relative">
+            <div className="relative p-8 sm:p-10 rounded-3xl bg-white border border-[#E6D4E0] shadow-[0_20px_45px_-18px_rgba(43,18,76,0.16)] text-center space-y-4 overflow-hidden">
               <div
-                className="hidden sm:block absolute inset-x-5 -bottom-2.5 top-3 rounded-3xl bg-white/60 border border-[#E6D3E1] shadow-md pointer-events-none"
+                className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-gold-DEFAULT/40 to-transparent"
                 aria-hidden="true"
               />
-              <div className="relative z-10 p-8 sm:p-10 rounded-3xl bg-gradient-to-b from-white via-white to-[#FCF7FA] border border-[#E5D2DF] border-t-white shadow-[0_24px_55px_-18px_rgba(43,18,76,0.20),0_6px_18px_-6px_rgba(184,134,11,0.12)] text-center space-y-4">
-                <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-b from-[#FFFDF8] to-[#F7EAD2] border border-gold-DEFAULT/35 shadow-[0_10px_20px_-6px_rgba(184,134,11,0.3),inset_0_2px_4px_rgba(255,255,255,0.95)] flex items-center justify-center">
-                  <Quote className="w-6 h-6 text-[#A87708]" />
-                </div>
-                <h3 className="font-serif text-xl font-bold text-[#1A0D26]">
-                  ¿Ya recibiste tu pedido de Sweet Home & Boutique CR?
-                </h3>
-                <p className="text-xs sm:text-sm text-[#685B78] max-w-lg mx-auto leading-relaxed">
-                  Aquí solo mostramos reseñas 100% reales de nuestras clientas. ¡Sé la primera en
-                  compartir tu experiencia con nosotros!
-                </p>
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-b from-[#FFFDF8] to-[#F7EAD2] border border-gold-DEFAULT/35 shadow-[0_8px_18px_-6px_rgba(184,134,11,0.28),inset_0_2px_4px_rgba(255,255,255,0.95)] flex items-center justify-center">
+                <Quote className="w-6 h-6 text-[#A87708]" />
               </div>
+              <h3 className="font-serif text-xl font-bold text-[#1A0D26]">
+                ¿Ya recibiste tu pedido de Sweet Home & Boutique CR?
+              </h3>
+              <p className="text-xs sm:text-sm text-[#685B78] max-w-lg mx-auto leading-relaxed">
+                Aquí solo mostramos reseñas 100% reales de nuestras clientas. ¡Sé la primera en
+                compartir tu experiencia con nosotros!
+              </p>
             </div>
           )}
         </div>
