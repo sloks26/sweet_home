@@ -1,16 +1,72 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ChevronLeft, ChevronRight, Sparkles, ArrowRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import Button from '../ui/Button';
+import { HERO_VIDEO_SCENES, HERO_PHRASE_SETS } from './heroConstants';
 
 export const HeroCarousel = ({ banners = [], isMenuOpen = false, onSelectCategory }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [phraseTick, setPhraseTick] = useState(0);
+  const [videoSceneIdx, setVideoSceneIdx] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [showMobileArrows, setShowMobileArrows] = useState(true);
+  const [failedVideos, setFailedVideos] = useState({});
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 640 : false
+  );
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
 
-  // Soporte de Swipe táctil en móvil
+  // Soporte de Swipe táctil en móvil y sincronización exacta por cuadro del video
   const touchStartXRef = useRef(0);
   const touchEndXRef = useRef(0);
   const arrowTimerRef = useRef(null);
+  const videoRef = useRef(null);
+
+  const syncSceneFromTime = (t) => {
+    let nextScene = 0;
+    if (t >= 15.5 || t < 2.4) nextScene = 0;
+    else if (t < 5.15) nextScene = 1;
+    else if (t < 8.15) nextScene = 2;
+    else if (t < 10.9) nextScene = 3;
+    else nextScene = 4;
+    setVideoSceneIdx((prev) => (prev === nextScene ? prev : nextScene));
+  };
+
+  useEffect(() => {
+    if (prefersReducedMotion || failedVideos[currentIndex]) return undefined;
+    let rafId = null;
+    const pollVideoClock = () => {
+      const vid = videoRef.current;
+      if (vid && !vid.paused) {
+        syncSceneFromTime(vid.currentTime);
+      }
+      rafId = requestAnimationFrame(pollVideoClock);
+    };
+    rafId = requestAnimationFrame(pollVideoClock);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [currentIndex, prefersReducedMotion, failedVideos]);
+
+  useEffect(() => {
+    const mobileQuery = window.matchMedia('(max-width: 640px)');
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleViewport = () => setIsMobileViewport(mobileQuery.matches);
+    const handleMotion = () => setPrefersReducedMotion(motionQuery.matches);
+
+    handleViewport();
+    handleMotion();
+    mobileQuery.addEventListener?.('change', handleViewport);
+    motionQuery.addEventListener?.('change', handleMotion);
+    return () => {
+      mobileQuery.removeEventListener?.('change', handleViewport);
+      motionQuery.removeEventListener?.('change', handleMotion);
+    };
+  }, []);
 
   useEffect(() => {
     // Mostrar flechas brevemente al inicio (3 segundos) para enseñar al usuario que se desliza, y luego desvanecerlas
@@ -22,7 +78,7 @@ export const HeroCarousel = ({ banners = [], isMenuOpen = false, onSelectCategor
     };
   }, []);
 
-  // Banners por defecto de alta resolución y lujo si la API está cargando o vacía
+  // Banner principal de video multiservicio si la API está cargando o vacía
   const slides =
     banners.length > 0
       ? banners
@@ -33,49 +89,88 @@ export const HeroCarousel = ({ banners = [], isMenuOpen = false, onSelectCategor
             subtitle:
               'Descubre piezas exclusivas, aromas cautivadores y moda que realza tu esencia con envíos a todo Costa Rica.',
             badge: 'Nueva Colección 2026',
-            ctaText: 'Ver Colección Hogar',
-            ctaLink: '#hogar',
-            desktopImage:
-              'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1920&q=80&auto=format&fit=crop',
-            mobileImage:
-              'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=768&q=80&auto=format&fit=crop'
-          },
-          {
-            id: 'default-2',
-            title: 'Fragancias de autor que dejan una huella inolvidable',
-            subtitle:
-              'Perfumes selectos de lujo, difusores y esencias botánicas para crear momentos memorables.',
-            badge: 'Exclusivo en Sweet Home',
-            ctaText: 'Explorar Perfumes',
-            ctaLink: '#perfumes',
-            desktopImage:
-              'https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=1920&q=80&auto=format&fit=crop',
-            mobileImage:
-              'https://images.unsplash.com/photo-1547887537-6158d64c35b3?w=768&q=80&auto=format&fit=crop'
-          },
-          {
-            id: 'default-3',
-            title: 'Regalos con amor para personas especiales',
-            subtitle:
-              'Sets armados a mano en cajas rígidas perfumadas, con lazos de satín y tarjetas con dedicatoria.',
-            badge: 'Detalles Únicos',
-            ctaText: 'Ver Sets de Regalo',
-            ctaLink: '#novedades-regalos',
-            desktopImage:
-              'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=1920&q=80&auto=format&fit=crop',
-            mobileImage:
-              'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=768&q=80&auto=format&fit=crop'
+            ctaText: 'Explorar Catálogo',
+            ctaLink: '#catalogo',
+            videoUrl: '/videos/hero-boutique-desktop.mp4',
+            mobileVideoUrl: '/videos/hero-boutique-mobile.mp4',
+            desktopImage: '/videos/hero-poster-desktop.jpg',
+            mobileImage: '/videos/hero-poster-mobile.jpg'
           }
         ];
 
-  // Autoplay cada 7 segundos (se pausa al interactuar, pasar el ratón, tocar la pantalla o tener el mega menú abierto)
   useEffect(() => {
-    if (isPaused || isMenuOpen || slides.length <= 1) return;
-    const interval = setInterval(() => {
+    if (currentIndex >= slides.length) {
+      setCurrentIndex(0);
+    }
+  }, [slides.length, currentIndex]);
+
+  // Autoplay: 10.5s en slides con video para disfrutar el recorrido completo, 7s en fotografía
+  useEffect(() => {
+    if (isPaused || isMenuOpen || slides.length <= 1) return undefined;
+    const activeSlide = slides[currentIndex];
+    const hasVideo = Boolean(
+      activeSlide?.videoUrl && !failedVideos[currentIndex] && !prefersReducedMotion
+    );
+    const delayMs = hasVideo ? 10500 : 7000;
+    const timer = setTimeout(() => {
       setCurrentIndex((prev) => (prev + 1) % slides.length);
-    }, 7000);
-    return () => clearInterval(interval);
-  }, [isPaused, isMenuOpen, slides.length]);
+    }, delayMs);
+    return () => clearTimeout(timer);
+  }, [currentIndex, isPaused, isMenuOpen, slides, failedVideos, prefersReducedMotion]);
+
+  // Transición suave de frases doradas cada 3.2 segundos (respetando prefers-reduced-motion)
+  useEffect(() => {
+    if (isPaused || isMenuOpen || prefersReducedMotion) return undefined;
+    const phraseInterval = setInterval(() => {
+      setPhraseTick((prev) => prev + 1);
+    }, 3200);
+    return () => clearInterval(phraseInterval);
+  }, [isPaused, isMenuOpen, prefersReducedMotion]);
+
+  const renderEditorialHeadline = (titleText) => {
+    const rawTitle = String(titleText || '');
+    const lower = rawTitle.toLowerCase();
+    const matchedConfig = HERO_PHRASE_SETS.find((cfg) => lower.includes(cfg.match));
+
+    if (!matchedConfig) {
+      const words = rawTitle.trim().split(/\s+/);
+      if (words.length <= 2) {
+        return <span className="text-gold-shimmer inline-block px-2 -mx-2">{rawTitle}</span>;
+      }
+      const splitPoint = Math.max(1, words.length - 2);
+      return (
+        <>
+          {words.slice(0, splitPoint).join(' ')}{' '}
+          <span className="font-script text-gold-shimmer text-4xl sm:text-7xl lg:text-8xl font-normal inline-block px-4 sm:px-6 py-2 sm:py-3 -mx-4 sm:-mx-6 -my-1.5 sm:-my-2.5 leading-[1.3] drop-shadow-[0_2px_14px_rgba(242,193,78,0.38)]">
+            {words.slice(splitPoint).join(' ')}
+          </span>
+        </>
+      );
+    }
+
+    const activePhrase = matchedConfig.phrases[phraseTick % matchedConfig.phrases.length];
+
+    return (
+      <>
+        {matchedConfig.prefix && <span className="block">{matchedConfig.prefix}</span>}
+        <span className="block my-0.5 sm:my-1 min-h-[1.32em] overflow-visible">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={activePhrase}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="font-script text-gold-shimmer text-4xl sm:text-7xl lg:text-8xl font-normal inline-block sm:whitespace-nowrap px-4 sm:px-6 py-2 sm:py-3 -mx-4 sm:-mx-6 -my-2 sm:-my-3 leading-[1.3] drop-shadow-[0_2px_14px_rgba(242,193,78,0.38)]"
+            >
+              {activePhrase}
+            </motion.span>
+          </AnimatePresence>
+        </span>
+        {matchedConfig.suffix && <span className="block">{matchedConfig.suffix}</span>}
+      </>
+    );
+  };
 
   const nextSlide = () => {
     setCurrentIndex((prev) => (prev + 1) % slides.length);
@@ -130,6 +225,26 @@ export const HeroCarousel = ({ banners = [], isMenuOpen = false, onSelectCategor
       {slides.map((slide, idx) => {
         const isActive = idx === currentIndex;
         const isFirst = idx === 0;
+        const rawVideoSrc = isMobileViewport
+          ? slide.mobileVideoUrl || slide.videoUrl
+          : slide.videoUrl;
+        const canRenderVideo = Boolean(rawVideoSrc && !failedVideos[idx] && !prefersReducedMotion);
+        const isBoutiqueVideo = String(rawVideoSrc || '').includes('hero-boutique');
+        const videoPoster = isBoutiqueVideo
+          ? isMobileViewport
+            ? '/videos/hero-poster-mobile.jpg'
+            : '/videos/hero-poster-desktop.jpg'
+          : isMobileViewport
+            ? slide.mobileImage || slide.desktopImage
+            : slide.desktopImage;
+        const currentVideoScene = HERO_VIDEO_SCENES[videoSceneIdx] || HERO_VIDEO_SCENES[0];
+        const useSyncedSceneCopy = canRenderVideo && isBoutiqueVideo;
+        const activeCtaText = useSyncedSceneCopy
+          ? currentVideoScene.ctaText
+          : slide.ctaText || 'Ver Colección';
+        const activeCtaLink = useSyncedSceneCopy
+          ? currentVideoScene.ctaLink
+          : slide.ctaLink || '#catalogo';
 
         return (
           <div
@@ -138,83 +253,116 @@ export const HeroCarousel = ({ banners = [], isMenuOpen = false, onSelectCategor
               isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
             }`}
           >
-            {/* Imagen del Slide con srcset y optimización de carga */}
-            <picture className="absolute inset-0 w-full h-full block">
-              <source
-                media="(max-width: 640px)"
-                srcSet={
-                  slide.mobileImage ||
-                  `${slide.desktopImage.split('?')[0]}?w=768&q=80&auto=format&fit=crop`
-                }
+            {/* Video Cinemático Adaptativo o Imagen HD del Slide (strictly absolute background) */}
+            {canRenderVideo ? (
+              <video
+                ref={isActive ? videoRef : undefined}
+                key={rawVideoSrc}
+                src={rawVideoSrc}
+                poster={videoPoster}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                aria-hidden="true"
+                onError={() => setFailedVideos((prev) => ({ ...prev, [idx]: true }))}
+                className="absolute inset-0 w-full h-full object-cover object-center"
               />
-              <img
-                src={slide.desktopImage}
-                alt={slide.title}
-                width={1920}
-                height={680}
-                loading={isFirst ? 'eager' : 'lazy'}
-                fetchPriority={isFirst ? 'high' : 'auto'}
-                decoding={isFirst ? 'sync' : 'async'}
-                className="w-full h-full object-cover object-center"
-              />
-            </picture>
+            ) : (
+              <picture className="absolute inset-0 w-full h-full block">
+                <source
+                  media="(max-width: 640px)"
+                  srcSet={
+                    slide.mobileImage ||
+                    `${slide.desktopImage.split('?')[0]}?w=768&q=80&auto=format&fit=crop`
+                  }
+                />
+                <img
+                  src={slide.desktopImage}
+                  alt={slide.title}
+                  width={1920}
+                  height={680}
+                  loading={isFirst ? 'eager' : 'lazy'}
+                  fetchPriority={isFirst ? 'high' : 'auto'}
+                  decoding={isFirst ? 'sync' : 'async'}
+                  className="w-full h-full object-cover object-center"
+                />
+              </picture>
+            )}
 
-            {/* Degradado cinematográfico sobre la foto para mantenerla nítida y garantizar contraste AA */}
+            {/* Degradado cinematográfico para legibilidad editorial */}
             <div className="absolute inset-0 bg-gradient-to-r from-night-950/90 via-night-950/60 to-night-950/20 sm:to-transparent pointer-events-none" />
             <div className="absolute inset-0 bg-gradient-to-t from-night-950/80 via-transparent to-black/20 pointer-events-none" />
 
             {/* Contenido de la Diapositiva */}
             <div className="relative z-10 h-full max-w-7xl mx-auto px-4 sm:px-12 flex flex-col justify-center">
               <div className="max-w-2xl space-y-3 sm:space-y-4">
-                {slide.badge && (
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-night-950/75 border border-gold-DEFAULT/40 text-gold-light text-xs font-semibold shadow-md backdrop-blur-sm">
-                    <Sparkles className="w-3.5 h-3.5 text-gold-bright" />
-                    <span>{slide.badge}</span>
+                {useSyncedSceneCopy ? (
+                  <div className="min-h-[190px] sm:min-h-[250px] flex flex-col justify-center">
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.div
+                        key={currentVideoScene.key}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -5 }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="space-y-3 sm:space-y-4"
+                      >
+                        <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.15] tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+                          <span className="block">{currentVideoScene.prefix}</span>
+                          <span className="block my-0.5 sm:my-1">
+                            <span className="font-script text-gold-shimmer text-4xl sm:text-7xl lg:text-8xl font-normal inline-block sm:whitespace-nowrap px-4 sm:px-6 py-2 sm:py-3 -mx-4 sm:-mx-6 -my-2 sm:-my-3 leading-[1.3] drop-shadow-[0_2px_14px_rgba(242,193,78,0.38)]">
+                              {currentVideoScene.script}
+                            </span>
+                          </span>
+                          <span className="block">{currentVideoScene.suffix}</span>
+                          <span className="sr-only">
+                            {' '}
+                            - Sweet Home & Boutique CR | Tienda en Línea Costa Rica
+                          </span>
+                        </h1>
+                        <p className="font-sans text-xs sm:text-base text-white/95 font-medium leading-relaxed max-w-lg drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
+                          {currentVideoScene.subtitle}
+                        </p>
+                      </motion.div>
+                    </AnimatePresence>
                   </div>
-                )}
-
-                {isFirst ? (
-                  <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.15] tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-                    {slide.title.includes('ilumina') ? (
-                      <>
-                        Donde cada detalle <br />
-                        <span className="font-script text-gold-gradient text-5xl sm:text-7xl lg:text-8xl font-normal block sm:inline drop-shadow-[0_2px_12px_rgba(212,175,55,0.35)]">
-                          ilumina tu hogar
-                        </span>{' '}
-                        y tu estilo
-                      </>
-                    ) : (
-                      slide.title
-                    )}
-                    <span className="sr-only">
-                      {' '}
-                      - Sweet Home & Boutique CR | Tienda en Línea Costa Rica
-                    </span>
-                  </h1>
                 ) : (
-                  <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.15] tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-                    {slide.title}
-                  </h2>
-                )}
+                  <>
+                    {isFirst ? (
+                      <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.15] tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+                        {renderEditorialHeadline(slide.title)}
+                        <span className="sr-only">
+                          {' '}
+                          - Sweet Home & Boutique CR | Tienda en Línea Costa Rica
+                        </span>
+                      </h1>
+                    ) : (
+                      <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.15] tracking-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+                        {renderEditorialHeadline(slide.title)}
+                      </h2>
+                    )}
 
-                {slide.subtitle && (
-                  <p className="font-sans text-xs sm:text-base text-white/95 font-medium leading-relaxed max-w-lg drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
-                    {slide.subtitle}
-                  </p>
+                    {slide.subtitle && (
+                      <p className="font-sans text-xs sm:text-base text-white/95 font-medium leading-relaxed max-w-lg drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
+                        {slide.subtitle}
+                      </p>
+                    )}
+                  </>
                 )}
 
                 <div className="pt-2 flex flex-wrap items-center gap-3 sm:gap-4">
                   <Button
-                    variant="primary"
+                    variant="glowGold"
                     size="lg"
                     iconRight={ArrowRight}
                     onClick={() => {
-                      const link = slide.ctaLink || '#catalogo';
-                      if (link.startsWith('#')) {
-                        const el = document.querySelector(link);
+                      if (activeCtaLink.startsWith('#')) {
+                        const el = document.querySelector(activeCtaLink);
                         if (el) el.scrollIntoView({ behavior: 'smooth' });
                       } else {
-                        const slug = link.replace('/categoria/', '').replace('/', '');
+                        const slug = activeCtaLink.replace('/categoria/', '').replace('/', '');
                         if (onSelectCategory && slug) {
                           onSelectCategory(slug);
                         } else {
@@ -224,11 +372,11 @@ export const HeroCarousel = ({ banners = [], isMenuOpen = false, onSelectCategor
                       }
                     }}
                   >
-                    {slide.ctaText || 'Ver Colección'}
+                    {activeCtaText}
                   </Button>
 
                   <Button
-                    variant="secondary"
+                    variant="glow"
                     size="lg"
                     onClick={() => {
                       const el = document.querySelector('#nuestra-historia');

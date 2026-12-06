@@ -235,9 +235,9 @@ export const TestimonialsSection = ({ testimonials = [] }) => {
               <button
                 type="button"
                 onClick={() => setIsFormOpen(true)}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-[#1A0D26] hover:bg-[#2A153D] text-gold-light font-semibold text-xs sm:text-sm shadow-lg transition-all cursor-pointer active:scale-95"
+                className="btn-glow-border inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl text-xs sm:text-sm cursor-pointer"
               >
-                <MessageSquarePlus className="w-4 h-4 text-gold-bright" />
+                <MessageSquarePlus className="w-4 h-4 pointer-events-none" />
                 <span>Escribir mi Reseña</span>
               </button>
             </div>

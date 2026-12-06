@@ -24,6 +24,8 @@ export async function createBanner(req, res) {
       ctaLink,
       desktopImage,
       mobileImage,
+      videoUrl,
+      mobileVideoUrl,
       isActive,
       startsAt,
       endsAt
@@ -46,6 +48,8 @@ export async function createBanner(req, res) {
         ctaLink: ctaLink || '#catalogo',
         desktopImage,
         mobileImage: mobileImage || desktopImage,
+        videoUrl: videoUrl ? String(videoUrl).trim() : null,
+        mobileVideoUrl: mobileVideoUrl ? String(mobileVideoUrl).trim() : null,
         order: count + 1,
         isActive: isActive !== undefined ? Boolean(isActive) : true,
         startsAt: startsAt ? new Date(startsAt) : null,
@@ -80,6 +84,8 @@ export async function updateBanner(req, res) {
       ctaLink,
       desktopImage,
       mobileImage,
+      videoUrl,
+      mobileVideoUrl,
       isActive,
       startsAt,
       endsAt,
@@ -96,6 +102,12 @@ export async function updateBanner(req, res) {
         ...(ctaLink !== undefined && { ctaLink }),
         ...(desktopImage && { desktopImage }),
         ...(mobileImage !== undefined && { mobileImage }),
+        ...(videoUrl !== undefined && {
+          videoUrl: videoUrl ? String(videoUrl).trim() : null
+        }),
+        ...(mobileVideoUrl !== undefined && {
+          mobileVideoUrl: mobileVideoUrl ? String(mobileVideoUrl).trim() : null
+        }),
         ...(isActive !== undefined && { isActive: Boolean(isActive) }),
         ...(startsAt !== undefined && { startsAt: startsAt ? new Date(startsAt) : null }),
         ...(endsAt !== undefined && { endsAt: endsAt ? new Date(endsAt) : null }),

@@ -21,7 +21,7 @@ export const HeaderPromoBar = ({ isScrolled, onOpenTracking, storeSettings }) =>
   return (
     <div
       className={`bg-night-950/95 border-b border-gold-DEFAULT/15 text-xs px-4 select-none transition-all duration-300 overflow-hidden ${
-        isScrolled ? 'max-h-0 opacity-0 py-0' : 'max-h-8 opacity-100 py-1'
+        isScrolled ? 'max-h-0 opacity-0 py-0' : 'max-h-10 opacity-100 py-1.5'
       }`}
     >
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">

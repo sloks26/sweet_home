@@ -13,6 +13,7 @@ import OurStorySection from './components/home/OurStorySection';
 import BenefitsSection from './components/home/BenefitsSection';
 import TestimonialsSection from './components/home/TestimonialsSection';
 import InstagramFeedSection from './components/home/InstagramFeedSection';
+import { defaultCategories, loadHomeCache, saveHomeCache } from './utils/homeCache';
 const AdminLoginModal = lazy(() => import('./components/admin/AdminLoginModal'));
 const AdminView = lazy(() => import('./components/admin/AdminView'));
 const CatalogPage = lazy(() => import('./components/catalog/CatalogPage'));
@@ -22,87 +23,16 @@ const CheckoutModal = lazy(() => import('./components/checkout/CheckoutModal'));
 const OrderTrackingModal = lazy(() => import('./components/layout/OrderTrackingModal'));
 const InfoModal = lazy(() => import('./components/layout/InfoModal'));
 
-const defaultCategories = [
-  {
-    id: '1',
-    name: 'Hogar',
-    slug: 'hogar',
-    description: 'Todo para hacer de tu hogar un lugar único y especial.',
-    icon: 'Home'
-  },
-  {
-    id: '2',
-    name: 'Moda',
-    slug: 'moda',
-    description: 'Estilos que te hacen brillar cada día.',
-    icon: 'Shirt'
-  },
-  {
-    id: '3',
-    name: 'Accesorios',
-    slug: 'accesorios',
-    description: 'Los detalles que complementan tu esencia.',
-    icon: 'Watch'
-  },
-  {
-    id: '4',
-    name: 'Belleza',
-    slug: 'belleza',
-    description: 'Cuídate, quiérete y resalta tu belleza natural.',
-    icon: 'Sparkles'
-  },
-  {
-    id: '5',
-    name: 'Perfumes',
-    slug: 'perfumes',
-    description: 'Aromas que cuentan tu historia y dejan huella.',
-    icon: 'Heart'
-  },
-  {
-    id: '6',
-    name: 'Maquillaje',
-    slug: 'maquillaje',
-    description: 'Colores que realzan tu belleza y tu personalidad.',
-    icon: 'Smile'
-  },
-  {
-    id: '7',
-    name: 'Cuidado Personal',
-    slug: 'cuidado-personal',
-    description: 'Productos que miman tu piel y tu cuerpo.',
-    icon: 'Shield'
-  },
-  {
-    id: '8',
-    name: 'Bienestar Íntimo (+18)',
-    slug: 'bienestar-intimo',
-    description: 'Bienestar, confianza y momentos para ti. Descúbrelo con libertad y discreción.',
-    icon: 'Lock',
-    isAdult: true
-  },
-  {
-    id: '9',
-    name: 'Novedades y Regalos',
-    slug: 'novedades-regalos',
-    description: 'Descubre lo nuevo que llega para ti cada semana.',
-    icon: 'Gift'
-  },
-  {
-    id: '10',
-    name: 'Omnilife y Más',
-    slug: 'omnilife-y-mas',
-    description: 'Productos que apoyan tu bienestar y tu día a día.',
-    icon: 'Activity'
-  }
-];
-
 export function App() {
-  const [categories, setCategories] = useState(defaultCategories);
-  const [products, setProducts] = useState([]);
-  const [banners, setBanners] = useState([]);
-  const [ourStory, setOurStory] = useState(null);
-  const [testimonials, setTestimonials] = useState([]);
-  const [storeSettings, setStoreSettings] = useState(null);
+  const [initialCache] = useState(loadHomeCache);
+  const [categories, setCategories] = useState(
+    initialCache?.categories?.length > 0 ? initialCache.categories : defaultCategories
+  );
+  const [products, setProducts] = useState(initialCache?.featuredProducts || []);
+  const [banners, setBanners] = useState(initialCache?.banners || []);
+  const [ourStory, setOurStory] = useState(initialCache?.ourStory || null);
+  const [testimonials, setTestimonials] = useState(initialCache?.testimonials || []);
+  const [storeSettings, setStoreSettings] = useState(initialCache?.storeSettings || null);
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
   const [authUser, setAuthUser] = useState(null);
 
@@ -146,6 +76,7 @@ export function App() {
       .then((res) => res.json())
       .then((res) => {
         if (res.success && res.data) {
+          saveHomeCache(res.data);
           if (res.data.categories?.length > 0) setCategories(res.data.categories);
           if (res.data.featuredProducts?.length > 0) setProducts(res.data.featuredProducts);
           if (res.data.banners?.length > 0) setBanners(res.data.banners);
@@ -203,6 +134,7 @@ export function App() {
       .then((res) => res.json())
       .then((res) => {
         if (res.success && res.data) {
+          saveHomeCache(res.data);
           if (res.data.categories?.length > 0) setCategories(res.data.categories);
           if (res.data.featuredProducts?.length > 0) setProducts(res.data.featuredProducts);
           if (res.data.banners?.length > 0) setBanners(res.data.banners);
@@ -339,7 +271,7 @@ export function App() {
       />
 
       {/* VISTA DINÁMICA: CATÁLOGO O HOME */}
-      <div className="pt-16 sm:pt-24">
+      <div className="pt-16 sm:pt-24 lg:pt-[134px]">
         {currentView === 'catalog' ? (
           <Suspense
             fallback={

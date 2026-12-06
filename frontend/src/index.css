@@ -46,6 +46,36 @@
     -webkit-text-fill-color: transparent;
   }
 
+  /* Destello dorado animado elegante (Shimmer líquido para títulos Hero) */
+  @keyframes goldTextShimmer {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+
+  .text-gold-shimmer {
+    background: linear-gradient(
+      110deg,
+      #d4a017 0%,
+      #ffe08a 24%,
+      #ffffff 46%,
+      #f2c14e 62%,
+      #ffe08a 82%,
+      #d4a017 100%
+    );
+    background-size: 240% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: goldTextShimmer 5.5s ease-in-out infinite;
+  }
+
   /* Gradiente magenta/rosa nebulosa */
   .text-nebula-gradient {
     background: linear-gradient(135deg, #f472b6 0%, #e0559f 45%, #c026d3 100%);
@@ -53,40 +83,47 @@
     -webkit-text-fill-color: transparent;
   }
 
-  /* Tarjeta de lujo con borde dorado sutil */
+  /* Tarjeta de lujo con relieve sutil y borde dorado limpio */
   .luxury-card {
-    background: linear-gradient(180deg, rgba(42, 17, 72, 0.85) 0%, rgba(27, 11, 48, 0.95) 100%);
-    border: 1px solid rgba(242, 193, 78, 0.2);
+    background: linear-gradient(180deg, rgba(42, 17, 72, 0.88) 0%, rgba(27, 11, 48, 0.96) 100%);
+    border: 1px solid rgba(242, 193, 78, 0.24);
     border-radius: 1rem;
     box-shadow:
-      0 10px 30px -10px rgba(18, 7, 31, 0.8),
-      inset 0 1px 0 rgba(255, 224, 138, 0.1);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      0 12px 30px -10px rgba(18, 7, 31, 0.8),
+      inset 0 1px 0 rgba(255, 224, 138, 0.14);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
   }
 
   .luxury-card:hover {
-    border-color: rgba(242, 193, 78, 0.45);
+    border-color: rgba(242, 193, 78, 0.5);
     box-shadow:
-      0 15px 35px -5px rgba(91, 33, 182, 0.35),
-      0 0 15px rgba(242, 193, 78, 0.2);
-    transform: translateY(-2px);
+      0 20px 40px -10px rgba(91, 33, 182, 0.38),
+      0 0 20px rgba(242, 193, 78, 0.2),
+      inset 0 1px 0 rgba(255, 224, 138, 0.25);
+    transform: translateY(-4px);
   }
 
-  /* Tarjeta Editorial de Boutique (Para secciones claras de catálogo sin cajas oscuras) */
+  /* Tarjeta Editorial de Boutique limpia con elevación difuminada (cero franjas abajo) */
   .editorial-card {
     background: #ffffff;
     border-radius: 1.25rem;
     box-shadow:
-      0 10px 30px -5px rgba(26, 13, 38, 0.05),
-      0 1px 3px rgba(26, 13, 38, 0.02);
-    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      0 10px 28px -8px rgba(26, 13, 38, 0.08),
+      0 2px 6px rgba(26, 13, 38, 0.03),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease, border-color 0.3s ease;
   }
 
   .editorial-card:hover {
     box-shadow:
-      0 20px 40px -10px rgba(91, 33, 182, 0.12),
-      0 2px 6px rgba(212, 160, 23, 0.15);
+      0 22px 44px -12px rgba(91, 33, 182, 0.16),
+      0 8px 20px -6px rgba(212, 160, 23, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 1);
     transform: translateY(-4px);
+  }
+
+  .editorial-card:active {
+    transform: translateY(-1px) scale(0.99);
   }
 
   /* Efecto de borde con brillo dorado */
@@ -113,19 +150,240 @@
     pointer-events: none;
   }
 
+  /* Rotación suave para el Glow Border animado */
+  @keyframes spinGlowBorder {
+    0% {
+      transform: translate(-50%, -50%) rotate(0deg);
+    }
+    100% {
+      transform: translate(-50%, -50%) rotate(360deg);
+    }
+  }
+
+  /* Botón oscuro de lujo con Borde Luminoso Dorado Animado (Glow Border) */
+  .btn-glow-border {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #ffe8a3;
+    font-weight: 700;
+    box-shadow:
+      0 6px 18px -4px rgba(18, 7, 31, 0.45),
+      0 0 12px rgba(242, 193, 78, 0.18);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, color 0.2s ease;
+  }
+
+  .btn-glow-border::before {
+    content: '';
+    position: absolute;
+    z-index: -2;
+    top: 50%;
+    left: 50%;
+    width: 260%;
+    aspect-ratio: 1 / 1;
+    background: conic-gradient(
+      from 0deg,
+      rgba(242, 193, 78, 0.16) 0deg,
+      #ffffff 32deg,
+      #f2c14e 75deg,
+      rgba(192, 38, 211, 0.65) 140deg,
+      rgba(242, 193, 78, 0.12) 205deg,
+      #ffe8a3 268deg,
+      rgba(242, 193, 78, 0.16) 360deg
+    );
+    animation: spinGlowBorder 3.6s linear infinite;
+    pointer-events: none;
+  }
+
+  .btn-glow-border::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 2px;
+    border-radius: inherit;
+    background: linear-gradient(180deg, #271240 0%, #140823 100%);
+    transition: background 0.25s ease;
+    pointer-events: none;
+  }
+
+  .btn-glow-border:hover,
+  .group:hover .btn-glow-border {
+    color: #ffffff;
+    box-shadow:
+      0 10px 26px -4px rgba(242, 193, 78, 0.48),
+      0 0 18px rgba(192, 38, 211, 0.24);
+    transform: translateY(-2px);
+  }
+
+  .btn-glow-border:hover::after,
+  .group:hover .btn-glow-border::after {
+    background: linear-gradient(180deg, #351857 0%, #1d0c33 100%);
+  }
+
+  .btn-glow-border:active {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: 0 4px 12px rgba(242, 193, 78, 0.35);
+  }
+
+  /* Botón Dorado Metálico con Borde Blanco-Oro Animado */
+  .btn-glow-gold {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #12071f;
+    font-weight: 700;
+    box-shadow:
+      0 8px 22px -4px rgba(242, 193, 78, 0.48),
+      0 0 14px rgba(255, 224, 138, 0.28);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+  }
+
+  .btn-glow-gold::before {
+    content: '';
+    position: absolute;
+    z-index: -2;
+    top: 50%;
+    left: 50%;
+    width: 260%;
+    aspect-ratio: 1 / 1;
+    background: conic-gradient(
+      from 0deg,
+      #5b21b6 0deg,
+      #ffffff 38deg,
+      #ffe8a3 80deg,
+      #7c3aed 145deg,
+      #9a6f00 195deg,
+      #ffffff 255deg,
+      #c026d3 310deg,
+      #5b21b6 360deg
+    );
+    animation: spinGlowBorder 3.4s linear infinite;
+    pointer-events: none;
+  }
+
+  .btn-glow-gold::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 2px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, #ffe59e 0%, #f2c14e 45%, #d4a017 100%);
+    transition: background 0.25s ease;
+    pointer-events: none;
+  }
+
+  .btn-glow-gold:hover {
+    box-shadow:
+      0 12px 30px -3px rgba(242, 193, 78, 0.65),
+      0 0 22px rgba(255, 240, 194, 0.45);
+    transform: translateY(-2px);
+  }
+
+  .btn-glow-gold:hover::after {
+    background: linear-gradient(135deg, #fff5d6 0%, #ffe08a 42%, #f2c14e 100%);
+  }
+
+  .btn-glow-gold:active {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: 0 4px 12px rgba(212, 160, 23, 0.42);
+  }
+
   /* Botón dorado metálico */
   .btn-gold-metallic {
-    background: linear-gradient(135deg, #ffe08a 0%, #f2c14e 40%, #d4a017 75%, #9a6f00 100%);
+    background: linear-gradient(135deg, #ffe59e 0%, #f2c14e 42%, #d4a017 82%, #b5830b 100%);
     color: #12071f;
-    font-weight: 600;
-    box-shadow: 0 4px 15px rgba(242, 193, 78, 0.35);
-    transition: all 0.25s ease;
+    font-weight: 700;
+    border: 1px solid rgba(255, 240, 194, 0.65);
+    box-shadow:
+      0 4px 0 #9a6f00,
+      0 8px 18px rgba(212, 160, 23, 0.36),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, filter 0.16s ease;
   }
 
   .btn-gold-metallic:hover {
-    background: linear-gradient(135deg, #fff4d0 0%, #ffe08a 35%, #f2c14e 70%, #d4a017 100%);
-    box-shadow: 0 6px 22px rgba(242, 193, 78, 0.55);
-    transform: translateY(-1px);
+    background: linear-gradient(135deg, #fff5d6 0%, #ffe08a 38%, #f2c14e 75%, #d4a017 100%);
+    box-shadow:
+      0 5px 0 #9a6f00,
+      0 12px 24px rgba(242, 193, 78, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    transform: translateY(-2px);
+  }
+
+  .btn-gold-metallic:active {
+    box-shadow:
+      0 1px 0 #9a6f00,
+      0 3px 8px rgba(212, 160, 23, 0.3),
+      inset 0 1px 2px rgba(0, 0, 0, 0.15);
+    transform: translateY(2px);
+  }
+
+  /* Botón 3D oscuro elegante que brilla a dorado metálico (estilo boutique lujo) */
+  .btn-3d-dark-gold {
+    background: linear-gradient(180deg, #271240 0%, #160926 100%);
+    color: #ffe08a;
+    font-weight: 700;
+    border: 1px solid rgba(242, 193, 78, 0.35);
+    box-shadow:
+      0 4px 0 #090311,
+      0 8px 18px rgba(18, 7, 31, 0.28),
+      inset 0 1px 0 rgba(255, 224, 138, 0.22);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+  }
+
+  .btn-3d-dark-gold:hover {
+    background: linear-gradient(135deg, #ffe59e 0%, #f2c14e 45%, #d4a017 100%);
+    color: #12071f;
+    border-color: rgba(255, 240, 194, 0.75);
+    box-shadow:
+      0 5px 0 #9a6f00,
+      0 12px 24px rgba(242, 193, 78, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    transform: translateY(-2px);
+  }
+
+  .btn-3d-dark-gold:active {
+    box-shadow:
+      0 1px 0 #090311,
+      0 3px 8px rgba(18, 7, 31, 0.25);
+    transform: translateY(2px);
+  }
+
+  /* Botón 3D blanco perlado táctil */
+  .btn-3d-white {
+    background: linear-gradient(180deg, #ffffff 0%, #f9f3f8 100%);
+    color: #1a0d26;
+    border: 1px solid rgba(226, 204, 222, 0.9);
+    box-shadow:
+      0 3px 0 #d9c8d6,
+      0 6px 14px rgba(26, 13, 38, 0.12),
+      inset 0 1px 0 #ffffff;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, color 0.16s ease;
+  }
+
+  .btn-3d-white:hover {
+    box-shadow:
+      0 4px 0 #ccb8c9,
+      0 9px 18px rgba(91, 33, 182, 0.16),
+      inset 0 1px 0 #ffffff;
+    transform: translateY(-1.5px);
+  }
+
+  .btn-3d-white:active {
+    box-shadow:
+      0 1px 0 #d9c8d6,
+      0 2px 6px rgba(26, 13, 38, 0.12);
+    transform: translateY(2px);
   }
 
   /* Shimmer luxury animation */

@@ -44,7 +44,7 @@ export const PromoBanner = ({ promoData = null }) => {
 
             <div className="pt-2 flex flex-wrap items-center gap-4">
               <Button
-                variant="primary"
+                variant="glowGold"
                 size="lg"
                 iconRight={ArrowRight}
                 onClick={() => {

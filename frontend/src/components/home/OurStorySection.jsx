@@ -93,7 +93,7 @@ export const OurStorySection = ({ storyData, onOpenFullStory, authUser }) => {
               </span>
             </div>
 
-            <Button variant="primary" size="md" iconRight={ArrowRight} onClick={onOpenFullStory}>
+            <Button variant="glowGold" size="md" iconRight={ArrowRight} onClick={onOpenFullStory}>
               Conoce Más de Nuestra Historia
             </Button>
           </div>

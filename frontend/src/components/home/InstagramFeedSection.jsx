@@ -105,7 +105,7 @@ export const InstagramFeedSection = () => {
               required
               className="px-4 py-3 rounded-xl bg-night-950 border border-gold-DEFAULT/30 text-text-primary placeholder:text-text-muted text-sm focus:outline-none focus:border-gold-DEFAULT focus:ring-2 focus:ring-gold-DEFAULT/25 min-w-[260px]"
             />
-            <Button type="submit" variant="primary" size="md" iconRight={ArrowRight}>
+            <Button type="submit" variant="glowGold" size="md" iconRight={ArrowRight}>
               Suscribirme
             </Button>
           </form>

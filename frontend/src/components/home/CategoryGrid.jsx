@@ -121,8 +121,8 @@ export const CategoryGrid = ({ categories = [], onSelectCategory }) => {
           </div>
 
           <div className="shrink-0 flex items-center gap-2">
-            <span className="text-xs font-semibold text-[#685B78] bg-white/90 px-4 py-2 rounded-full border border-[#EBDCE6] shadow-sm">
-              ✨ 10 Colecciones Exclusivas
+            <span className="text-xs font-semibold text-[#685B78] bg-white px-4 py-2 rounded-full border border-[#EBDCE6] shadow-sm">
+              ✨ {categories.length} {categories.length === 1 ? 'Colección Exclusiva' : 'Colecciones Exclusivas'}
             </span>
           </div>
         </div>
@@ -141,7 +141,7 @@ export const CategoryGrid = ({ categories = [], onSelectCategory }) => {
                 key={cat.id || cat.slug}
                 href={`#${cat.slug}`}
                 onClick={(e) => handleCategoryClick(e, cat)}
-                className={`group relative rounded-3xl overflow-hidden cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500 border border-[#EEDDE8] hover:border-gold-DEFAULT/60 flex flex-col justify-between p-5 sm:p-6 ${bentoSpan}`}
+                className={`group relative rounded-3xl overflow-hidden cursor-pointer border border-[#EEDDE8] hover:border-gold-DEFAULT/65 shadow-[0_12px_28px_-8px_rgba(26,13,38,0.16)] hover:shadow-[0_24px_48px_-12px_rgba(91,33,182,0.28),0_0_24px_-4px_rgba(242,193,78,0.2)] hover:-translate-y-1 active:scale-[0.99] transition-all duration-300 flex flex-col justify-between p-5 sm:p-6 touch-manipulation ${bentoSpan}`}
               >
                 {/* Fotografía de Fondo con Zoom en Hover */}
                 <img
@@ -156,7 +156,7 @@ export const CategoryGrid = ({ categories = [], onSelectCategory }) => {
 
                 {/* Insignia Superior con Ícono Lineal */}
                 <div className="relative z-10 flex items-center justify-between">
-                  <div className="w-9 h-9 rounded-full bg-night-950/60 backdrop-blur-md border border-gold-DEFAULT/30 flex items-center justify-center shadow-md">
+                  <div className="w-9 h-9 rounded-full bg-night-950/70 backdrop-blur-md border border-gold-DEFAULT/40 flex items-center justify-center shadow-md">
                     {getLinearIcon(cat.slug)}
                   </div>
 
@@ -168,7 +168,7 @@ export const CategoryGrid = ({ categories = [], onSelectCategory }) => {
                 </div>
 
                 {/* Información de la Categoría: Nombre Serif y Descripción que aparece en Hover */}
-                <div className="relative z-10 space-y-1.5 pt-12">
+                <div className="relative z-10 space-y-2 pt-12">
                   <h3 className="font-serif text-xl sm:text-2xl font-bold text-white group-hover:text-gold-bright transition-colors drop-shadow-sm">
                     {cat.name}
                   </h3>
@@ -179,9 +179,11 @@ export const CategoryGrid = ({ categories = [], onSelectCategory }) => {
                       'Piezas y detalles elegidos con el estándar de elegancia de Sweet Home.'}
                   </p>
 
-                  <div className="pt-1 flex items-center gap-1.5 text-xs text-gold-bright font-semibold opacity-90 group-hover:opacity-100 transition-opacity">
-                    <span>Explorar colección</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                  <div className="pt-1">
+                    <span className="btn-glow-border inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs">
+                      <span>Explorar colección</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform pointer-events-none" />
+                    </span>
                   </div>
                 </div>
               </a>

@@ -262,9 +262,11 @@ model Banner {
   badge        String?   // "Edición Especial", "Nuevos Ingresos"
   ctaText      String?   // "Ver Colección"
   ctaLink      String?   // "/categoria/hogar"
-  desktopImage String
-  mobileImage  String?
-  order        Int       @default(0)
+  desktopImage   String
+  mobileImage    String?
+  videoUrl       String?
+  mobileVideoUrl String?
+  order          Int       @default(0)
   isActive     Boolean   @default(true)
   startsAt     DateTime?
   endsAt       DateTime?

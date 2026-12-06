@@ -1,5 +1,5 @@
-import React from 'react';
-import { Heart, Eye, ShoppingBag } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Heart, Eye, ShoppingBag, Check } from 'lucide-react';
 import ResponsiveImage from '../ui/ResponsiveImage';
 import { useCartStore } from '../../store/cartStore';
 import { useWishlistStore } from '../../store/wishlistStore';
@@ -7,8 +7,17 @@ import { useWishlistStore } from '../../store/wishlistStore';
 export const ProductCard = ({ product, onQuickView, onClick }) => {
   const addItem = useCartStore((state) => state.addItem);
   const { isInWishlist, toggleWishlist } = useWishlistStore();
+  const [justAdded, setJustAdded] = useState(false);
+  const addedTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+    };
+  }, []);
 
   const isFavorited = isInWishlist(product.id);
+  const isOutOfStock = typeof product.stock === 'number' && product.stock <= 0;
   const coverImage =
     product.images?.[0]?.url ||
     'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=600&q=80';
@@ -25,13 +34,24 @@ export const ProductCard = ({ product, onQuickView, onClick }) => {
     }
   };
 
+  const handleAddToCart = (e) => {
+    e.stopPropagation();
+    if (isOutOfStock) return;
+    addItem(product);
+    setJustAdded(true);
+    if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+    addedTimerRef.current = setTimeout(() => {
+      setJustAdded(false);
+    }, 1200);
+  };
+
   return (
     <div
       onClick={handleCardClick}
-      className="group editorial-card overflow-hidden flex flex-col justify-between transition-all duration-300 cursor-pointer border border-[#EEDDE8] hover:border-gold-DEFAULT/50 bg-white"
+      className="group editorial-card overflow-hidden flex flex-col justify-between cursor-pointer border border-[#EEDDE8] hover:border-gold-DEFAULT/60 bg-white"
     >
       {/* Contenedor Fotográfico sin recortes: Producto completo siempre visible */}
-      <div className="relative aspect-square overflow-hidden bg-[#FBF8FA] flex items-center justify-center p-3">
+      <div className="relative aspect-square overflow-hidden bg-gradient-to-b from-[#FDF8FB] to-[#F7EEF4] flex items-center justify-center p-3">
         {/* Fondo ambiental sutil que armoniza con los colores del producto */}
         <div
           className="absolute inset-0 bg-cover bg-center opacity-25 blur-lg scale-110 pointer-events-none"
@@ -47,12 +67,19 @@ export const ProductCard = ({ product, onQuickView, onClick }) => {
           height={480}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           containerClassName="w-full h-full flex items-center justify-center relative z-10"
-          className="transition-transform duration-500 ease-out group-hover:scale-105"
+          className={`transition-all duration-500 ease-out drop-shadow-[0_10px_16px_rgba(26,13,38,0.14)] group-hover:scale-105 group-hover:-translate-y-1 ${
+            isOutOfStock ? 'opacity-65 grayscale-[30%]' : ''
+          }`}
         />
 
         {/* Badges Discretos Superiores */}
         <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10 pointer-events-none">
-          {product.isNew && (
+          {isOutOfStock && (
+            <span className="px-2.5 py-0.5 rounded-full bg-night-950/90 text-rose-200 border border-rose-400/40 text-[10px] font-bold tracking-wider uppercase shadow-sm">
+              Agotado
+            </span>
+          )}
+          {!isOutOfStock && product.isNew && (
             <span className="px-2.5 py-0.5 rounded-full bg-white/95 text-galaxy-DEFAULT text-[10px] font-bold tracking-wider uppercase shadow-sm border border-galaxy-DEFAULT/20">
               Nuevo
             </span>
@@ -69,35 +96,37 @@ export const ProductCard = ({ product, onQuickView, onClick }) => {
           )}
         </div>
 
-        {/* Botón Favoritos Flotante */}
+        {/* Botón Favoritos 3D Flotante */}
         <div className="absolute top-3 right-3 z-10">
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               toggleWishlist(product);
             }}
-            className={`p-2.5 rounded-full backdrop-blur-md transition-all shadow-md ${
+            className={`p-2.5 rounded-full cursor-pointer transition-all ${
               isFavorited
-                ? 'bg-nebula-magenta text-white shadow-nebula-sm scale-105'
-                : 'bg-white/85 text-[#685B78] hover:text-nebula-magenta hover:bg-white'
+                ? 'bg-gradient-to-b from-pink-500 to-nebula-magenta text-white border border-pink-300/60 shadow-[0_3px_0_#86198f,0_6px_14px_rgba(192,38,211,0.4)] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-[0_1px_0_#86198f]'
+                : 'btn-3d-white text-[#685B78] hover:text-nebula-magenta'
             }`}
             aria-label={isFavorited ? 'Quitar de favoritos' : 'Agregar a favoritos'}
           >
-            <Heart className={`w-3.5 h-3.5 ${isFavorited ? 'fill-current' : ''}`} />
+            <Heart className={`w-3.5 h-3.5 pointer-events-none ${isFavorited ? 'fill-current' : ''}`} />
           </button>
         </div>
 
-        {/* Vista Rápida en Hover */}
+        {/* Vista Rápida en Hover (Escritorio) */}
         {onQuickView && (
           <div className="absolute bottom-3 inset-x-3 hidden sm:flex justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-10">
             <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 onQuickView(product);
               }}
-              className="w-full py-2 px-3 rounded-xl bg-night-950/85 backdrop-blur-md text-white text-xs font-medium flex items-center justify-center gap-1.5 shadow-lg hover:bg-night-900 transition-colors"
+              className="btn-glow-border w-full py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <Eye className="w-3.5 h-3.5 text-gold-bright" />
+              <Eye className="w-3.5 h-3.5 text-gold-bright pointer-events-none" />
               <span>Vista Rápida</span>
             </button>
           </div>
@@ -105,7 +134,7 @@ export const ProductCard = ({ product, onQuickView, onClick }) => {
       </div>
 
       {/* Información del Producto Limpia (Abajo de la fotografía) */}
-      <div className="p-4 sm:p-5 flex flex-col justify-between flex-1 space-y-3 bg-white">
+      <div className="p-3.5 sm:p-5 flex flex-col justify-between flex-1 space-y-3 bg-white">
         <div>
           <span className="text-[10px] font-bold text-galaxy-light uppercase tracking-widest block">
             {product.category?.name || 'Sweet Home'}
@@ -120,29 +149,45 @@ export const ProductCard = ({ product, onQuickView, onClick }) => {
           </p>
         </div>
 
-        {/* Precios y Botón de Carrito */}
-        <div className="pt-3 border-t border-[#F2E8F0] flex items-center justify-between gap-2">
-          <div>
-            <div className="text-base sm:text-lg font-bold text-[#1A0D26]">
+        {/* Precios y Botón Táctil 3D de Carrito */}
+        <div className="pt-3 border-t border-[#F2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex sm:flex-col items-baseline sm:items-start gap-2 sm:gap-0">
+            <div className="text-base sm:text-lg font-extrabold text-[#1A0D26] tabular-nums">
               ₡{product.price.toLocaleString('es-CR')}
             </div>
-            {product.compareAtPrice && (
-              <div className="text-xs text-[#7A6A8C] line-through font-medium">
+            {product.compareAtPrice && product.compareAtPrice > product.price && (
+              <div className="text-[11px] sm:text-xs text-[#7A6A8C] line-through font-medium tabular-nums">
                 ₡{product.compareAtPrice.toLocaleString('es-CR')}
               </div>
             )}
           </div>
 
           <button
-            onClick={(e) => {
-              e.stopPropagation();
-              addItem(product);
-            }}
-            className="btn-gold-metallic px-3.5 py-2 rounded-xl text-xs font-bold text-[#12071F] flex items-center gap-1.5 shadow-sm hover:brightness-105 active:scale-95 transition-all cursor-pointer"
-            title="Agregar al carrito"
+            type="button"
+            disabled={isOutOfStock}
+            onClick={handleAddToCart}
+            className={`w-full sm:w-auto min-h-[38px] px-3.5 py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 ${
+              isOutOfStock
+                ? 'bg-[#F3EDF2] text-[#8E7F9B] border border-[#E2D6E0] font-semibold cursor-not-allowed'
+                : justAdded
+                  ? 'btn-glow-gold cursor-pointer'
+                  : 'btn-glow-border cursor-pointer'
+            }`}
+            title={isOutOfStock ? 'Producto temporalmente agotado' : 'Agregar al carrito'}
           >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Agregar</span>
+            {isOutOfStock ? (
+              <span>Agotado</span>
+            ) : justAdded ? (
+              <>
+                <Check className="w-3.5 h-3.5 pointer-events-none" />
+                <span>¡Listo!</span>
+              </>
+            ) : (
+              <>
+                <ShoppingBag className="w-3.5 h-3.5 pointer-events-none" />
+                <span>Agregar</span>
+              </>
+            )}
           </button>
         </div>
       </div>

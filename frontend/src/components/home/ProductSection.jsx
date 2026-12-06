@@ -141,11 +141,12 @@ export const ProductSection = ({
         {onNavigateCatalog && (
           <div className="text-center pt-4">
             <button
+              type="button"
               onClick={onNavigateCatalog}
-              className="px-6 py-3 rounded-full bg-white border border-galaxy-light/35 hover:border-galaxy-DEFAULT text-galaxy-DEFAULT font-semibold text-xs inline-flex items-center gap-2 shadow-sm hover:shadow-md transition-all cursor-pointer"
+              className="btn-glow-border px-6 py-3 rounded-full text-xs inline-flex items-center gap-2 cursor-pointer"
             >
               <span>Explorar Todo el Catálogo de Productos</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 pointer-events-none" />
             </button>
           </div>
         )}

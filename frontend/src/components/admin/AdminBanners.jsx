@@ -33,6 +33,8 @@ export const AdminBanners = () => {
   const [ctaLink, setCtaLink] = useState('#catalogo');
   const [desktopImage, setDesktopImage] = useState('');
   const [mobileImage, setMobileImage] = useState('');
+  const [videoUrl, setVideoUrl] = useState('');
+  const [mobileVideoUrl, setMobileVideoUrl] = useState('');
   const [isActive, setIsActive] = useState(true);
   const [isPhotoEditorOpen, setIsPhotoEditorOpen] = useState(false);
 
@@ -60,6 +62,8 @@ export const AdminBanners = () => {
     setCtaLink('#catalogo');
     setDesktopImage('https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1920&q=80');
     setMobileImage('https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=800&q=80');
+    setVideoUrl('');
+    setMobileVideoUrl('');
     setIsActive(true);
     setIsEditModalOpen(true);
   };
@@ -73,6 +77,8 @@ export const AdminBanners = () => {
     setCtaLink(banner.ctaLink || '#catalogo');
     setDesktopImage(banner.desktopImage);
     setMobileImage(banner.mobileImage || banner.desktopImage);
+    setVideoUrl(banner.videoUrl || '');
+    setMobileVideoUrl(banner.mobileVideoUrl || '');
     setIsActive(banner.isActive);
     setIsEditModalOpen(true);
   };
@@ -89,6 +95,8 @@ export const AdminBanners = () => {
       ctaLink,
       desktopImage,
       mobileImage: mobileImage || desktopImage,
+      videoUrl: videoUrl.trim() || null,
+      mobileVideoUrl: mobileVideoUrl.trim() || null,
       isActive
     };
 
@@ -199,6 +207,11 @@ export const AdminBanners = () => {
                   alt={banner.title}
                   className="w-full h-full object-cover"
                 />
+                {banner.videoUrl && (
+                  <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-night-950/90 border border-gold-DEFAULT/50 text-[10px] font-bold text-gold-bright">
+                    Video MP4
+                  </span>
+                )}
                 <div className="absolute top-2.5 left-2.5">
                   <span
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wide backdrop-blur-md shadow-lg border ${
@@ -354,6 +367,21 @@ export const AdminBanners = () => {
             placeholder="https://... o /uploads/..."
           />
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input
+              label="URL Video Fondo PC (MP4, opcional)"
+              value={videoUrl}
+              onChange={(e) => setVideoUrl(e.target.value)}
+              placeholder="/videos/hero-boutique-desktop.mp4"
+            />
+            <Input
+              label="URL Video Fondo Móvil (MP4, opcional)"
+              value={mobileVideoUrl}
+              onChange={(e) => setMobileVideoUrl(e.target.value)}
+              placeholder="/videos/hero-boutique-mobile.mp4"
+            />
+          </div>
+
           {/* Switch de activación */}
           <div className="flex items-center gap-3 pt-2">
             <input
@@ -378,7 +406,20 @@ export const AdminBanners = () => {
                 Vista Previa
               </span>
               <div className="relative h-44 rounded-2xl overflow-hidden bg-night-950 border border-gold-DEFAULT/30">
-                <img src={desktopImage} alt="Previa" className="w-full h-full object-cover" />
+                {videoUrl.trim() ? (
+                  <video
+                    key={videoUrl}
+                    src={videoUrl}
+                    poster={desktopImage}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <img src={desktopImage} alt="Previa" className="w-full h-full object-cover" />
+                )}
                 <div className="absolute inset-0 bg-gradient-to-r from-night-950/90 via-night-900/60 to-transparent flex flex-col justify-center p-5 space-y-1">
                   {badgeText && (
                     <Badge variant="gold" size="sm">
