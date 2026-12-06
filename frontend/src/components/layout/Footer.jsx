@@ -344,10 +344,16 @@ export const Footer = ({
           >
             Sweet Home & Boutique CR © {new Date().getFullYear()} • Todos los derechos reservados
           </div>
-          <div className="flex items-center gap-4 text-text-secondary text-xs sm:text-[13px]">
-            <span>Hecho con ❤️ en Costa Rica</span>
-            <span>•</span>
-            <span>Emprendimiento 100% Tico</span>
+          <div className="flex items-center gap-1.5 text-text-secondary text-xs sm:text-[13px]">
+            <span>Creado por</span>
+            <a
+              href="https://intelligentsystemcr.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-gold-light hover:text-gold-bright font-semibold underline underline-offset-4 transition-colors"
+            >
+              Intelligent System
+            </a>
           </div>
         </div>
       </div>
