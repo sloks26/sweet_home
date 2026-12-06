@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, FolderTree, Layers, Sparkles } from 'lucide-react';
 import Button from '../ui/Button';
+import Modal from '../ui/Modal';
 import AdminCategoryModal from './subcomponents/AdminCategoryModal';
 import AdminCategoryRow from './subcomponents/AdminCategoryRow';
 
@@ -19,9 +20,13 @@ export const AdminCategories = () => {
   const [newSubcatName, setNewSubcatName] = useState('');
   const [addingSubcatFor, setAddingSubcatFor] = useState(null);
 
+  // Confirmación segura de eliminación (compatible con Safari iOS/iPadOS)
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
   const fetchCategories = () => {
     setLoading(true);
-    fetch('/api/admin/categories')
+    fetch('/api/admin/categories', { credentials: 'include' })
       .then((res) => res.json())
       .then((res) => {
         if (res.success) setCategories(res.data);
@@ -44,20 +49,8 @@ export const AdminCategories = () => {
     setIsCategoryModalOpen(true);
   };
 
-  const handleDeleteCategory = async (id, catName) => {
-    if (!window.confirm(`¿Estás segura de eliminar la categoría "${catName}"?`)) return;
-
-    try {
-      const res = await fetch(`/api/admin/categories/${id}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (data.success) {
-        fetchCategories();
-      } else {
-        alert(data.message || 'Error al eliminar');
-      }
-    } catch (err) {
-      console.error(err);
-    }
+  const handleDeleteCategory = (id, catName) => {
+    setDeleteTarget({ kind: 'category', id, name: catName || 'esta categoría' });
   };
 
   const handleMoveOrder = async (index, direction) => {
@@ -75,6 +68,7 @@ export const AdminCategories = () => {
       const orderedIds = newCategories.map((c) => c.id);
       await fetch('/api/admin/categories/reorder', {
         method: 'PUT',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ orderedIds })
       });
@@ -90,36 +84,55 @@ export const AdminCategories = () => {
     try {
       const res = await fetch(`/api/admin/categories/${catId}/subcategories`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: newSubcatName.trim() })
       });
       const data = await res.json();
 
-      if (data.success) {
+      if (res.ok && data.success) {
         setNewSubcatName('');
         setAddingSubcatFor(null);
         fetchCategories();
       } else {
-        alert(data.message || 'Error al crear subcategoría');
+        alert((data && data.message) ? data.message : 'Error al crear subcategoría');
       }
     } catch (err) {
       console.error(err);
+      alert('Error de conexión al crear la subcategoría');
     }
   };
 
-  const handleDeleteSubcategory = async (subId, subName) => {
-    if (!window.confirm(`¿Eliminar la subcategoría "${subName}"?`)) return;
+  const handleDeleteSubcategory = (subId, subName) => {
+    setDeleteTarget({ kind: 'subcategory', id: subId, name: subName || 'esta subcategoría' });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget || !deleteTarget.id) return;
+    setIsDeleting(true);
+    const endpoint =
+      deleteTarget.kind === 'category'
+        ? `/api/admin/categories/${encodeURIComponent(deleteTarget.id)}`
+        : `/api/admin/subcategories/${encodeURIComponent(deleteTarget.id)}`;
 
     try {
-      const res = await fetch(`/api/admin/subcategories/${subId}`, { method: 'DELETE' });
+      const res = await fetch(endpoint, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: { Accept: 'application/json' }
+      });
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
+        setDeleteTarget(null);
         fetchCategories();
       } else {
-        alert(data.message || 'Error al eliminar subcategoría');
+        alert((data && data.message) ? data.message : 'Error al eliminar');
       }
     } catch (err) {
       console.error(err);
+      alert('Error de conexión al eliminar');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -229,6 +242,49 @@ export const AdminCategories = () => {
         editingCategory={editingCategory}
         onSaveSuccess={fetchCategories}
       />
+
+      {/* MODAL DE CONFIRMACIÓN COMPATIBLE CON SAFARI iOS/iPadOS */}
+      <Modal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => !isDeleting && setDeleteTarget(null)}
+        title={deleteTarget?.kind === 'category' ? '¿Eliminar Categoría?' : '¿Eliminar Subcategoría?'}
+        subtitle={deleteTarget ? `Elemento: ${deleteTarget.name}` : 'Confirmación requerida'}
+      >
+        <div
+          className="space-y-4 pb-2"
+          style={{ paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom, 0px))' }}
+        >
+          <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200 leading-relaxed">
+            {deleteTarget?.kind === 'category'
+              ? '¿Segura(o) que deseas eliminar esta categoría permanentemente?'
+              : '¿Segura(o) que deseas eliminar esta subcategoría? Los productos asociados conservarán su categoría principal.'}
+          </div>
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-night-700">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setDeleteTarget(null)}
+              disabled={isDeleting}
+            >
+              Cancelar
+            </Button>
+            <button
+              type="button"
+              onClick={handleConfirmDelete}
+              disabled={isDeleting}
+              style={{
+                touchAction: 'manipulation',
+                WebkitTapHighlightColor: 'transparent',
+                cursor: 'pointer'
+              }}
+              className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all shadow-md shadow-rose-900/30 disabled:opacity-50 min-h-[44px] cursor-pointer"
+            >
+              {isDeleting ? 'Eliminando...' : 'Sí, Eliminar'}
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };

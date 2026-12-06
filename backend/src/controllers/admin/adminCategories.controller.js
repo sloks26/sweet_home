@@ -38,19 +38,25 @@ export async function createAdminCategory(req, res) {
         .json({ error: true, message: 'El nombre de categoría es obligatorio' });
     }
 
-    const finalSlug = (slug || name)
+    const trimmedName = String(name || '').trim();
+    if (!trimmedName) {
+      return res.status(400).json({ error: true, message: 'Nombre de categoría requerido' });
+    }
+
+    const baseSlug = (slug || trimmedName)
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)+/g, '');
+    const finalSlug = baseSlug || `cat-${Date.now()}`;
 
     const count = await prisma.category.count();
     const adult = Boolean(isAdult);
 
     const category = await prisma.category.create({
       data: {
-        name,
+        name: trimmedName,
         slug: finalSlug,
         description: description || null,
         icon: icon || 'Sparkles',
@@ -77,6 +83,11 @@ export async function createAdminCategory(req, res) {
     return res.json({ success: true, message: 'Categoría creada con éxito', data: category });
   } catch (err) {
     console.error('Error al crear categoría:', err);
+    if (err.code === 'P2002') {
+      return res
+        .status(400)
+        .json({ error: true, message: 'Ya existe una categoría con ese nombre' });
+    }
     return res
       .status(500)
       .json({ error: true, message: err.message || 'Error al crear categoría' });
@@ -193,24 +204,35 @@ export async function createAdminSubcategory(req, res) {
   try {
     const { categoryId } = req.params;
     const { name, slug, description, image } = req.body;
+    const trimmedName = String(name || '').trim();
 
-    if (!name) {
+    if (!trimmedName) {
       return res.status(400).json({ error: true, message: 'Nombre de subcategoría requerido' });
     }
 
-    const finalSlug = (slug || name)
+    const baseSlug = (slug || trimmedName)
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)+/g, '');
+    const finalSlug = baseSlug || `sub-${Date.now()}`;
+
+    const existingSub = await prisma.subcategory.findFirst({
+      where: { categoryId, slug: finalSlug }
+    });
+    if (existingSub) {
+      return res
+        .status(400)
+        .json({ error: true, message: 'Ya existe una subcategoría con ese nombre en esta categoría' });
+    }
 
     const count = await prisma.subcategory.count({ where: { categoryId } });
 
     const subcategory = await prisma.subcategory.create({
       data: {
         categoryId,
-        name,
+        name: trimmedName,
         slug: finalSlug,
         description: description || null,
         image: image || null,
@@ -231,6 +253,11 @@ export async function createAdminSubcategory(req, res) {
     return res.json({ success: true, message: 'Subcategoría creada con éxito', data: subcategory });
   } catch (err) {
     console.error('Error al crear subcategoría:', err);
+    if (err.code === 'P2002') {
+      return res
+        .status(400)
+        .json({ error: true, message: 'Ya existe una subcategoría con ese nombre en esta categoría' });
+    }
     return res
       .status(500)
       .json({ error: true, message: err.message || 'Error al crear subcategoría' });
