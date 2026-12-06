@@ -9,7 +9,8 @@ import {
   Star,
   Truck,
   ShieldCheck,
-  Sparkles
+  Sparkles,
+  Share2
 } from 'lucide-react';
 import Button from '../ui/Button';
 import WhatsAppIcon from '../ui/WhatsAppIcon';
@@ -30,6 +31,7 @@ export const ProductDetailModal = ({
   const [quantity, setQuantity] = useState(1);
   const [selectedVariants, setSelectedVariants] = useState({});
   const [addedToCartSuccess, setAddedToCartSuccess] = useState(false);
+  const [copiedShareLink, setCopiedShareLink] = useState(false);
 
   const addItem = useCartStore((state) => state.addItem);
   const { isInWishlist, toggleWishlist } = useWishlistStore();
@@ -115,7 +117,7 @@ export const ProductDetailModal = ({
     const formattedPrice = `₡${Number(product.price || 0).toLocaleString('es-CR')}`;
     const productUrl =
       typeof window !== 'undefined'
-        ? `${window.location.origin}/#producto-${product.id}`
+        ? `${window.location.origin}/producto/${encodeURIComponent(product.slug || product.id)}`
         : '';
 
     const message = encodeURIComponent(
@@ -123,6 +125,25 @@ export const ProductDetailModal = ({
     );
 
     window.open(`https://wa.me/${phone}?text=${message}`, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleCopyProductLink = async () => {
+    if (typeof window === 'undefined') return;
+    const shareUrl = `${window.location.origin}/producto/${encodeURIComponent(product.slug || product.id)}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: `${product.name} — Sweet Home & Boutique CR`,
+          url: shareUrl
+        });
+        return;
+      }
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedShareLink(true);
+      setTimeout(() => setCopiedShareLink(false), 2500);
+    } catch {
+      window.prompt('Copia el enlace directo de este producto:', shareUrl);
+    }
   };
 
   return (
@@ -355,13 +376,34 @@ export const ProductDetailModal = ({
                     </button>
                   </div>
 
-                  <button
-                    onClick={handleWhatsAppConsult}
-                    className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#25D366]/20 via-[#128C7E]/25 to-[#25D366]/20 border border-[#25D366]/50 text-[#25D366] font-semibold text-xs sm:text-sm flex items-center justify-center gap-2.5 hover:bg-[#25D366]/30 hover:border-[#25D366] hover:shadow-[0_0_15px_rgba(37,211,102,0.25)] transition-all cursor-pointer active:scale-[0.99]"
-                  >
-                    <WhatsAppIcon className="w-4 h-4 shrink-0" />
-                    <span>Consultar a la Boutique por WhatsApp</span>
-                  </button>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={handleWhatsAppConsult}
+                      className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#25D366]/20 via-[#128C7E]/25 to-[#25D366]/20 border border-[#25D366]/50 text-[#25D366] font-semibold text-xs flex items-center justify-center gap-2 hover:bg-[#25D366]/30 hover:border-[#25D366] hover:shadow-[0_0_15px_rgba(37,211,102,0.25)] transition-all cursor-pointer active:scale-[0.99]"
+                    >
+                      <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                      <span>Consultar por WhatsApp</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleCopyProductLink}
+                      className="w-full py-3 px-4 rounded-xl bg-night-800/90 border border-gold-DEFAULT/35 text-gold-light font-semibold text-xs flex items-center justify-center gap-2 hover:bg-gold-DEFAULT/15 hover:border-gold-DEFAULT transition-all cursor-pointer active:scale-[0.99]"
+                    >
+                      {copiedShareLink ? (
+                        <>
+                          <Check className="w-4 h-4 text-status-success shrink-0" />
+                          <span className="text-status-success">¡Enlace copiado!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Share2 className="w-4 h-4 shrink-0" />
+                          <span>Compartir este producto</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
 
                 {/* Beneficios Rápidos */}

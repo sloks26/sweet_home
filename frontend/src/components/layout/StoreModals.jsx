@@ -45,7 +45,17 @@ export const StoreModals = ({
       {isDetailModalOpen && (
         <ProductDetailModal
           isOpen={isDetailModalOpen}
-          onClose={() => setIsDetailModalOpen(false)}
+          onClose={() => {
+            setIsDetailModalOpen(false);
+            if (
+              typeof window !== 'undefined' &&
+              (window.location.pathname.toLowerCase().startsWith('/producto/') ||
+                window.location.hash.startsWith('#producto-') ||
+                new URLSearchParams(window.location.search).has('producto'))
+            ) {
+              window.history.pushState(null, '', '/');
+            }
+          }}
           product={selectedDetailProduct}
           storeSettings={storeSettings}
           legalPolicies={activeLegalPolicies}

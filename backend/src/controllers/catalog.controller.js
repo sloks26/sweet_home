@@ -273,8 +273,9 @@ export const catalogController = {
   async getProductBySlug(req, res) {
     try {
       const { slug } = req.params;
-      const product = await prisma.product.findUnique({
-        where: { slug },
+      const isObjectId = /^[a-f\d]{24}$/i.test(slug);
+      const product = await prisma.product.findFirst({
+        where: isObjectId ? { OR: [{ slug }, { id: slug }] } : { slug },
         include: {
           category: true,
           subcategory: true,

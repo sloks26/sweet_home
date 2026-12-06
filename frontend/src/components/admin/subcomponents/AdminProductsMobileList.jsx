@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Edit2,
   Trash2,
@@ -8,7 +8,9 @@ import {
   CheckCircle2,
   XCircle,
   Eye,
-  EyeOff
+  EyeOff,
+  Share2,
+  Check
 } from 'lucide-react';
 import Badge from '../../ui/Badge';
 
@@ -19,6 +21,18 @@ export const AdminProductsMobileList = ({
   onToggleActive,
   loading = false
 }) => {
+  const [copiedId, setCopiedId] = useState(null);
+
+  const handleCopyProductLink = async (prod) => {
+    const shareUrl = `${window.location.origin}/producto/${encodeURIComponent(prod.slug || prod.id)}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedId(prod.id);
+      setTimeout(() => setCopiedId(null), 2200);
+    } catch {
+      window.prompt('Copia el enlace compartible de este producto:', shareUrl);
+    }
+  };
   if (loading) {
     return (
       <div className="lg:hidden space-y-3">
@@ -136,7 +150,20 @@ export const AdminProductsMobileList = ({
             </div>
 
             {/* Fila de Acciones Táctiles (Mínimo 44px de área de toque) */}
-            <div className="grid grid-cols-3 gap-2 pt-1 border-t border-night-800">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 border-t border-night-800">
+              <button
+                type="button"
+                onClick={() => handleCopyProductLink(p)}
+                className={`min-h-[44px] rounded-xl border flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  copiedId === p.id
+                    ? 'border-emerald-500/40 text-emerald-300 bg-emerald-500/15'
+                    : 'border-sky-400/35 text-sky-300 bg-sky-500/10 hover:bg-sky-500/20'
+                }`}
+              >
+                {copiedId === p.id ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
+                <span>{copiedId === p.id ? '¡Copiado!' : 'Compartir'}</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => onToggleActive(p.id)}

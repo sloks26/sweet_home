@@ -30,6 +30,20 @@ const isReviewPath = () => {
   return path === '/reseñas' || path === '/resenas' || h === '#reseñas' || h === '#resenas';
 };
 
+const extractProductKey = () => {
+  if (typeof window === 'undefined') return null;
+  const path = decodeURIComponent(window.location.pathname || '').replace(/\/+$/, '');
+  if (path.toLowerCase().startsWith('/producto/')) {
+    return path.slice('/producto/'.length).trim() || null;
+  }
+  const hash = window.location.hash || '';
+  if (hash.startsWith('#producto-')) {
+    return hash.slice('#producto-'.length).trim() || null;
+  }
+  const queryProd = new URLSearchParams(window.location.search).get('producto');
+  return queryProd ? queryProd.trim() : null;
+};
+
 export function App() {
   const [initialCache] = useState(loadHomeCache);
   const [categories, setCategories] = useState(
@@ -252,6 +266,25 @@ export function App() {
         setInfoModalTopic('reembolsos');
       } else if (hash === '#cookies') {
         setInfoModalTopic('cookies');
+      }
+
+      const productKey = extractProductKey();
+      if (productKey) {
+        fetch(`/api/products/${encodeURIComponent(productKey)}`)
+          .then((res) => res.json())
+          .then((res) => {
+            if (res.success && res.data) {
+              const prod = res.data;
+              const { isAdultVerified, promptAgeGate } = useAgeGateStore.getState();
+              if ((prod?.isAdult || prod?.category?.isAdult) && !isAdultVerified) {
+                promptAgeGate({ type: 'product', product: prod });
+                return;
+              }
+              setSelectedDetailProduct(prod);
+              setIsDetailModalOpen(true);
+            }
+          })
+          .catch(() => {});
       }
     };
 

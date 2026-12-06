@@ -38,7 +38,7 @@ export const QuickViewModal = ({ product, isOpen, onClose, storeSettings }) => {
     const formattedPrice = `₡${Number(product.price || 0).toLocaleString('es-CR')}`;
     const productUrl =
       typeof window !== 'undefined'
-        ? `${window.location.origin}/#producto-${product.id}`
+        ? `${window.location.origin}/producto/${encodeURIComponent(product.slug || product.id)}`
         : '';
 
     const message = encodeURIComponent(

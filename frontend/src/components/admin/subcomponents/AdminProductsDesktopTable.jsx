@@ -1,5 +1,5 @@
-import React from 'react';
-import { Edit2, Trash2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { Edit2, Trash2, Share2, Check } from 'lucide-react';
 import Button from '../../ui/Button';
 import Badge from '../../ui/Badge';
 import { formatColones } from '../../../utils/currency';
@@ -15,6 +15,18 @@ export const AdminProductsDesktopTable = ({
   totalPages,
   setCurrentPage
 }) => {
+  const [copiedId, setCopiedId] = useState(null);
+
+  const handleCopyProductLink = async (prod) => {
+    const shareUrl = `${window.location.origin}/producto/${encodeURIComponent(prod.slug || prod.id)}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedId(prod.id);
+      setTimeout(() => setCopiedId(null), 2200);
+    } catch {
+      window.prompt('Copia el enlace compartible de este producto:', shareUrl);
+    }
+  };
   return (
     <div className="hidden lg:block rounded-2xl border border-gold-DEFAULT/20 overflow-hidden bg-night-900 shadow-xl">
       <div className="overflow-x-auto">
@@ -120,6 +132,22 @@ export const AdminProductsDesktopTable = ({
 
                     <td className="py-3 px-4 text-right">
                       <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleCopyProductLink(prod)}
+                          className={`p-2 rounded-xl transition-all border cursor-pointer ${
+                            copiedId === prod.id
+                              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                              : 'bg-night-800 hover:bg-sky-500/20 text-sky-300 border-sky-400/20'
+                          }`}
+                          title="Copiar enlace directo para compartir este producto"
+                        >
+                          {copiedId === prod.id ? (
+                            <Check className="w-3.5 h-3.5" />
+                          ) : (
+                            <Share2 className="w-3.5 h-3.5" />
+                          )}
+                        </button>
                         <button
                           onClick={() => openEditModal(prod)}
                           className="p-2 rounded-xl bg-night-800 hover:bg-gold-DEFAULT hover:text-night-950 text-text-secondary transition-all border border-gold-DEFAULT/15 cursor-pointer"

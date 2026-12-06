@@ -8,6 +8,7 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { config } from '../config/index.js';
 import apiRouter from './routes.js';
+import { buildProductOgHtml } from '../utils/productOgHtml.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -150,6 +151,25 @@ export function createApp() {
         }
       })
     );
+
+    app.get('/producto/:slug', async (req, res) => {
+      const indexPath = path.join(frontendDistPath, 'index.html');
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+      try {
+        const baseHtml = fs.readFileSync(indexPath, 'utf8');
+        const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+        const host = req.get('host') || 'sweethomeandboutiquecr.com';
+        const origin = host.includes('localhost') || host.includes('127.0.0.1')
+          ? `${proto}://${host}`
+          : 'https://sweethomeandboutiquecr.com';
+        const html = await buildProductOgHtml(baseHtml, req.params.slug, origin);
+        return res.type('html').send(html);
+      } catch {
+        return res.sendFile(indexPath);
+      }
+    });
 
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
