@@ -5,6 +5,7 @@ import path from 'path';
 import fs from 'fs';
 import prisma from '../config/prisma.js';
 import { config } from '../config/index.js';
+import { assertValidImageMagicBytes } from '../services/imageService.js';
 import {
   extractRequestMeta,
   getActiveLegalVersion,
@@ -372,7 +373,15 @@ export const orderController = {
         return res.status(400).json({ error: true, message: 'No se recibió ningún comprobante' });
       }
 
-      // Validar tipo real de imagen con Sharp (SEC-14)
+      // Validar firma binaria real y tipo de imagen con Sharp (SEC-14)
+      if (!assertValidImageMagicBytes(req.file.path)) {
+        if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+        return res.status(400).json({
+          error: true,
+          message: 'El archivo enviado no tiene una firma de imagen válida (JPG, PNG o WebP)'
+        });
+      }
+
       const metadata = await sharp(req.file.path).metadata();
       if (!metadata.format) {
         if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);

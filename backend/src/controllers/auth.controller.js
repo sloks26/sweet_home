@@ -176,8 +176,7 @@ export const authController = {
           email: user.email,
           role: user.role,
           avatar: user.avatar
-        },
-        token
+        }
       });
     } catch (err) {
       console.error('Error en login:', err);

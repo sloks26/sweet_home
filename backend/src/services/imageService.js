@@ -44,6 +44,42 @@ export const uploadMiddleware = multer({
 });
 
 /**
+ * Verifica los magic bytes reales del archivo en disco para evitar falsificación de Content-Type (SEC-14).
+ */
+export function assertValidImageMagicBytes(filePath) {
+  const fd = fs.openSync(filePath, 'r');
+  try {
+    const buf = Buffer.alloc(12);
+    const bytesRead = fs.readSync(fd, buf, 0, 12, 0);
+    if (bytesRead < 4) return false;
+
+    const isJpeg = buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+    const isPng =
+      bytesRead >= 8 &&
+      buf[0] === 0x89 &&
+      buf[1] === 0x50 &&
+      buf[2] === 0x4e &&
+      buf[3] === 0x47 &&
+      buf[4] === 0x0d &&
+      buf[5] === 0x0a &&
+      buf[6] === 0x1a &&
+      buf[7] === 0x0a;
+    const isWebp =
+      bytesRead >= 12 &&
+      buf.toString('ascii', 0, 4) === 'RIFF' &&
+      buf.toString('ascii', 8, 12) === 'WEBP';
+    const isAvifOrHeif = bytesRead >= 8 && buf.toString('ascii', 4, 8) === 'ftyp';
+    const isGif =
+      bytesRead >= 6 &&
+      (buf.toString('ascii', 0, 6) === 'GIF87a' || buf.toString('ascii', 0, 6) === 'GIF89a');
+
+    return isJpeg || isPng || isWebp || isAvifOrHeif || isGif;
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+/**
  * Procesa una imagen subida y genera pipeline multi-resolución:
  * 1. Genera variantes en WebP y AVIF en anchos: 480, 768, 1200 y 1920px.
  * 2. Genera miniatura 400x400 para panel admin.
@@ -64,6 +100,10 @@ export async function processAndSaveImage(tempFilePath, options = {}) {
   const thumbPath = path.join(uploadDir, thumbFilename);
 
   try {
+    if (!assertValidImageMagicBytes(tempFilePath)) {
+      throw new Error('Firma binaria inválida: el archivo no corresponde a una imagen real.');
+    }
+
     let pipeline = sharp(tempFilePath);
 
     // Ajustes de rotación si se enviaron

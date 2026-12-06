@@ -1,6 +1,12 @@
+import { z } from 'zod';
 import prisma from '../../config/prisma.js';
 import { logAudit } from '../../services/audit.js';
 import cacheService from '../../services/cacheService.js';
+
+const ALLOWED_CONTENT_KEYS = new Set(['store_settings', 'our_story', 'legal_policies']);
+const updateContentSchema = z.object({
+  data: z.union([z.record(z.unknown()), z.string().min(1).max(100000)])
+});
 
 /**
  * Métricas y estadísticas para el Dashboard del Panel Admin
@@ -145,21 +151,25 @@ export async function getDashboardStats(req, res) {
 export async function updateSiteContent(req, res) {
   try {
     const { key } = req.params;
-    const { data } = req.body;
+    if (!ALLOWED_CONTENT_KEYS.has(key)) {
+      return res.status(400).json({ error: true, message: 'Clave de contenido no permitida' });
+    }
 
-    if (!data) {
-      return res.status(400).json({ error: true, message: 'Datos requeridos' });
+    const parsed = updateContentSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: true, message: 'Datos de contenido inválidos' });
+    }
+
+    const { data } = parsed.data;
+    const serialized = typeof data === 'object' ? JSON.stringify(data) : data;
+    if (serialized.length > 100000) {
+      return res.status(400).json({ error: true, message: 'Contenido excede el límite permitido' });
     }
 
     const content = await prisma.siteContent.upsert({
       where: { key },
-      create: {
-        key,
-        data: typeof data === 'object' ? JSON.stringify(data) : data
-      },
-      update: {
-        data: typeof data === 'object' ? JSON.stringify(data) : data
-      }
+      create: { key, data: serialized },
+      update: { data: serialized }
     });
 
     await logAudit({

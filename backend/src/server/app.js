@@ -26,10 +26,40 @@ export function createApp() {
     fs.mkdirSync(config.privateVoucherDir, { recursive: true });
   }
 
-  // Middlewares de seguridad (SEC-15: Content Security Policy adaptada para HTTP/IP y preparación SSL)
+  // Middlewares de seguridad (SEC-15: Content Security Policy estricta y compatible con fuentes, Unsplash y video local)
   app.use(
     helmet({
-      contentSecurityPolicy: false,
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'", "'unsafe-inline'"],
+          scriptSrcAttr: ["'unsafe-inline'"],
+          styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+          fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+          imgSrc: [
+            "'self'",
+            'data:',
+            'blob:',
+            'https://images.unsplash.com',
+            'https://sweethomeandboutiquecr.com',
+            'https://www.sweethomeandboutiquecr.com'
+          ],
+          mediaSrc: [
+            "'self'",
+            'blob:',
+            'https://sweethomeandboutiquecr.com',
+            'https://www.sweethomeandboutiquecr.com'
+          ],
+          connectSrc: [
+            "'self'",
+            'https://sweethomeandboutiquecr.com',
+            'https://www.sweethomeandboutiquecr.com'
+          ],
+          objectSrc: ["'none'"],
+          frameAncestors: ["'self'"],
+          upgradeInsecureRequests: null
+        }
+      },
       crossOriginEmbedderPolicy: false,
       crossOriginResourcePolicy: false,
       hsts: false
