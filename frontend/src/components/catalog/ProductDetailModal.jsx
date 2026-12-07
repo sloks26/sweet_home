@@ -7,6 +7,7 @@ import ProductGallery from './subcomponents/ProductGallery';
 import ProductInfoTabs from './subcomponents/ProductInfoTabs';
 import { useCartStore } from '../../store/cartStore';
 import { useWishlistStore } from '../../store/wishlistStore';
+import { isProductNewBadgeActive } from '../../utils/productBadges';
 
 export const ProductDetailModal = ({
   isOpen,
@@ -413,7 +414,7 @@ export const ProductDetailModal = ({
                   productName={product.name}
                   hasDiscount={hasDiscount}
                   discountPercent={discountPercent}
-                  isNew={product.isNew}
+                  isNew={isProductNewBadgeActive(product)}
                   isAdult={product.isAdult}
                 />
               </div>

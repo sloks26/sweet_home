@@ -3,6 +3,7 @@ import { Heart, Eye, ShoppingBag, Check } from 'lucide-react';
 import ResponsiveImage from '../ui/ResponsiveImage';
 import { useCartStore } from '../../store/cartStore';
 import { useWishlistStore } from '../../store/wishlistStore';
+import { isProductNewBadgeActive } from '../../utils/productBadges';
 
 export const ProductCard = ({ product, onQuickView, onClick }) => {
   const addItem = useCartStore((state) => state.addItem);
@@ -79,7 +80,7 @@ export const ProductCard = ({ product, onQuickView, onClick }) => {
               Agotado
             </span>
           )}
-          {!isOutOfStock && product.isNew && (
+          {!isOutOfStock && isProductNewBadgeActive(product) && (
             <span className="px-2.5 py-0.5 rounded-full bg-[#1A0D26]/90 text-gold-light text-[10px] font-bold tracking-wider uppercase shadow-sm border border-gold-DEFAULT/50">
               Nuevo
             </span>

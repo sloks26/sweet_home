@@ -406,14 +406,17 @@ export const AdminProductModal = ({
               />
               <span>Destacado Home</span>
             </label>
-            <label className="flex items-center gap-2 cursor-pointer select-none">
+            <label
+              className="flex items-center gap-2 cursor-pointer select-none"
+              title="Se muestra como Nuevo durante los primeros 15 días"
+            >
               <input
                 type="checkbox"
                 checked={isNew}
                 onChange={(e) => setIsNew(e.target.checked)}
                 className="rounded accent-gold-DEFAULT"
               />
-              <span>Es Novedad</span>
+              <span>Es Novedad (15 días)</span>
             </label>
             <label className="flex items-center gap-2 cursor-pointer select-none">
               <input
