@@ -19,6 +19,7 @@ export default {
           500: '#522584',
         },
         // Púrpura galaxia
+        'galaxy-DEFAULT': '#5B21B6',
         galaxy: {
           dark: '#3B0764',
           DEFAULT: '#5B21B6',

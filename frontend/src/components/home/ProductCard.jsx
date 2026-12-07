@@ -80,7 +80,7 @@ export const ProductCard = ({ product, onQuickView, onClick }) => {
             </span>
           )}
           {!isOutOfStock && product.isNew && (
-            <span className="px-2.5 py-0.5 rounded-full bg-white/95 text-galaxy-DEFAULT text-[10px] font-bold tracking-wider uppercase shadow-sm border border-galaxy-DEFAULT/20">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#1A0D26]/90 text-gold-light text-[10px] font-bold tracking-wider uppercase shadow-sm border border-gold-DEFAULT/50">
               Nuevo
             </span>
           )}
