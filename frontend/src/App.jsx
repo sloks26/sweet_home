@@ -425,11 +425,7 @@ export function App() {
             />
             <BenefitsSection />
             <TestimonialsSection testimonials={testimonials} />
-            <InstagramFeedSection
-              storeSettings={storeSettings}
-              legalPolicies={activeLegalPolicies}
-              onOpenLegalDoc={setInfoModalTopic}
-            />
+            <InstagramFeedSection storeSettings={storeSettings} />
           </main>
         )}
       </div>

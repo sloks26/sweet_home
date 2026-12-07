@@ -7,7 +7,6 @@ import {
   MapPin,
   ShieldCheck,
   CheckCircle2,
-  Sparkles,
   ArrowRight,
   Instagram,
   Facebook
@@ -70,28 +69,12 @@ export const Footer = ({
     }, 2500);
   };
   return (
-    <footer className="border-t border-gold-DEFAULT/20 bg-gradient-to-b from-night-900 via-night-950 to-[#0A0312] text-text-secondary pt-16 pb-10 px-4 sm:px-8 mt-24 relative overflow-hidden">
+    <footer className="border-t border-gold-DEFAULT/20 bg-gradient-to-b from-night-900 via-night-950 to-[#0A0312] text-text-secondary pt-14 pb-10 px-4 sm:px-8 mt-8 relative overflow-hidden">
       {/* Resplandor sutil en esquinas */}
       <div className="absolute top-0 left-1/4 w-96 h-96 bg-galaxy-light/5 rounded-full blur-[140px] pointer-events-none" />
       <div className="absolute bottom-0 right-10 w-96 h-96 bg-nebula-magenta/5 rounded-full blur-[140px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto space-y-12">
-        {/* Eslogan Secundario Destacado */}
-        <div className="p-8 rounded-3xl bg-gradient-to-r from-night-800/80 via-night-700/60 to-night-800/80 border border-gold-DEFAULT/25 text-center space-y-2.5 max-w-4xl mx-auto shadow-galaxy-card">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-gold-bright tracking-wider uppercase">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Nuestra Promesa</span>
-            <Sparkles className="w-3.5 h-3.5" />
-          </div>
-          <p className="font-serif text-xl sm:text-2xl text-text-primary italic leading-relaxed">
-            "Variedad, calidad y amor en cada detalle. Para ti, para tu hogar, para cada momento
-            especial."
-          </p>
-          <span className="text-xs text-gold-light/80 font-sans block pt-1">
-            Sweet Home & Boutique CR — Iluminando tus momentos en Costa Rica 🇨🇷
-          </span>
-        </div>
-
         {/* 4 Columnas Principales */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-12 pt-4">
           {/* Columna 1: Marca & Contacto */}

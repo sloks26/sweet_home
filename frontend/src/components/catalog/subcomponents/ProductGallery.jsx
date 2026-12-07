@@ -74,9 +74,9 @@ export const ProductGallery = ({
             </Badge>
           )}
           {isNew && (
-            <Badge variant="gold" size="sm">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#1A0D26]/90 border border-gold-DEFAULT/50 text-gold-light text-[10px] font-bold tracking-wide shadow-md">
               Nuevo
-            </Badge>
+            </span>
           )}
           {isAdult && (
             <Badge variant="adult" size="sm">
