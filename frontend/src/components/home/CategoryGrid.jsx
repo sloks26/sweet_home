@@ -105,25 +105,16 @@ export const CategoryGrid = ({ categories = [], onSelectCategory }) => {
     >
       <div className="max-w-7xl mx-auto space-y-12">
         {/* Encabezado Editorial Refinado */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#E6D8E3] pb-6">
+        <div className="border-b border-[#E6D8E3] pb-6">
           <div className="space-y-2">
-            <span className="text-[11px] font-semibold text-galaxy-light tracking-widest uppercase block">
-              Boutique & Colecciones
-            </span>
             <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1A0D26] tracking-tight">
               Explora Nuestro{' '}
               <span className="italic font-normal text-galaxy-DEFAULT">Universo</span>
             </h2>
             <p className="text-xs sm:text-sm text-[#685B78] max-w-xl leading-relaxed">
-              Diez mundos seleccionados con esmero para inspirar tu día a día, consentir tus
+              Colecciones seleccionadas con esmero para inspirar tu día a día, consentir tus
               sentidos y transformar cada rincón de tu hogar en Costa Rica.
             </p>
-          </div>
-
-          <div className="shrink-0 flex items-center gap-2">
-            <span className="text-xs font-semibold text-[#685B78] bg-white px-4 py-2 rounded-full border border-[#EBDCE6] shadow-sm">
-              ✨ {categories.length} {categories.length === 1 ? 'Colección Exclusiva' : 'Colecciones Exclusivas'}
-            </span>
           </div>
         </div>
 

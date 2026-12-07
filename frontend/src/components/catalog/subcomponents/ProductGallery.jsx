@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Sparkles } from 'lucide-react';
+import { ZoomIn } from 'lucide-react';
 import Badge from '../../ui/Badge';
 
 export const ProductGallery = ({
@@ -36,25 +36,19 @@ export const ProductGallery = ({
   };
 
   return (
-    <div className="lg:col-span-6 space-y-4">
-      {/* Contenedor de la Imagen Principal con Lupa */}
+    <div className="space-y-4">
+      {/* Marco editorial limpio de la imagen */}
       <div
         ref={imageContainerRef}
         onMouseEnter={() => setIsZooming(true)}
         onMouseLeave={() => setIsZooming(false)}
         onMouseMove={handleMouseMove}
-        className="relative aspect-square w-full rounded-2xl overflow-hidden bg-night-950 border border-gold-DEFAULT/25 cursor-crosshair group shadow-galaxy-card"
+        className="relative aspect-[4/3] sm:aspect-square w-full rounded-3xl overflow-hidden bg-white/[0.97] border border-gold-DEFAULT/35 cursor-crosshair group shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)]"
       >
-        {/* Fondo ambiental sutil */}
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-25 blur-lg scale-110 pointer-events-none"
-          style={{ backgroundImage: `url(${currentImage.url})` }}
-        />
-
         <img
           src={currentImage.url}
           alt={currentImage.alt || productName}
-          className={`relative z-10 w-full h-full object-contain p-2 transition-opacity duration-200 ${
+          className={`relative z-10 w-full h-full object-contain p-3 transition-opacity duration-200 ${
             isZooming ? 'md:opacity-0' : 'opacity-100'
           }`}
         />
@@ -62,18 +56,18 @@ export const ProductGallery = ({
         {/* Lente de Zoom Ampliado en tiempo real */}
         {isZooming && (
           <div
-            className="absolute inset-0 z-20 pointer-events-none hidden md:block bg-night-950"
+            className="absolute inset-0 z-20 pointer-events-none hidden md:block bg-white"
             style={{
               backgroundImage: `url(${currentImage.url})`,
               backgroundPosition: `${zoomPosition.x}% ${zoomPosition.y}%`,
-              backgroundSize: '220%',
+              backgroundSize: '210%',
               backgroundRepeat: 'no-repeat'
             }}
           />
         )}
 
-        {/* Badges Flotantes sobre la imagen */}
-        <div className="absolute top-3 left-3 z-30 flex flex-col gap-1.5 pointer-events-none">
+        {/* Badges Flotantes limpios sobre la imagen */}
+        <div className="absolute top-3.5 left-3.5 z-30 flex flex-col gap-1.5 pointer-events-none">
           {hasDiscount && (
             <Badge variant="discount" size="sm">
               -{discountPercent}% OFF
@@ -81,22 +75,21 @@ export const ProductGallery = ({
           )}
           {isNew && (
             <Badge variant="gold" size="sm">
-              ✨ Nuevo
+              Nuevo
             </Badge>
           )}
           {isAdult && (
             <Badge variant="adult" size="sm">
-              🔞 +18 Discreto
+              +18 Discreto
             </Badge>
           )}
         </div>
 
-        {/* Indicador de ayuda para zoom en móvil/escritorio */}
+        {/* Indicador sutil de zoom */}
         {!isZooming && (
-          <div className="absolute bottom-3 right-3 z-30 px-2.5 py-1 rounded-full bg-night-950/85 backdrop-blur-sm border border-gold-DEFAULT/25 text-[10px] text-text-secondary flex items-center gap-1 pointer-events-none">
-            <Sparkles className="w-3 h-3 text-gold-bright" />
-            <span className="hidden md:inline">Pasa el cursor para hacer zoom</span>
-            <span className="md:hidden">Toca para explorar</span>
+          <div className="hidden md:flex absolute bottom-3.5 right-3.5 z-30 px-2.5 py-1 rounded-full bg-night-950/75 backdrop-blur-sm border border-gold-DEFAULT/25 text-[10px] text-white/90 items-center gap-1.5 pointer-events-none">
+            <ZoomIn className="w-3 h-3 text-gold-bright" />
+            <span>Acercar</span>
           </div>
         )}
       </div>

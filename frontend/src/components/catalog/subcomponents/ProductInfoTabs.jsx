@@ -115,17 +115,18 @@ export const ProductInfoTabs = ({ product, legalPolicies, onOpenLegalDoc }) => {
       )}
 
       {activeTab === 'shipping' && (
-        <div className="text-xs text-text-secondary space-y-3 font-sans">
+        <div className="text-xs sm:text-sm text-text-secondary space-y-3 font-sans">
           <p>
-            📦 <strong>Istmo Center:</strong> Entregas de 2 a 4 días hábiles en todo el país con
-            número de guía para seguimiento.
+            <strong className="text-gold-light">Istmo Center:</strong> Entregas de 2 a 4 días
+            hábiles en todo el país con número de guía para seguimiento.
           </p>
           <p>
-            🚚 <strong>Mensajería Express GAM:</strong> Disponible en el Gran Área Metropolitana
-            para entregas de 24 a 48 horas.
+            <strong className="text-gold-light">Mensajería Express GAM:</strong> Disponible en el
+            Gran Área Metropolitana para entregas de 24 a 48 horas.
           </p>
           <p>
-            ✨ <strong>Envío Gratis:</strong> En compras superiores a ₡35.000.
+            <strong className="text-gold-light">Envío Gratis:</strong> En compras superiores a
+            ₡35.000.
           </p>
         </div>
       )}

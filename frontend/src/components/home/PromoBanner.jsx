@@ -1,10 +1,9 @@
 import React from 'react';
-import { Gift, Sparkles, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Button from '../ui/Button';
 
 export const PromoBanner = ({ promoData = null }) => {
   const defaultPromo = {
-    badge: 'Detalles que Enamoran',
     title: 'Sets de Regalo con Empaque Exclusivo y Dedicatoria',
     subtitle:
       'Cada paquete es una experiencia sensorial única: cajas rígidas perfumadas con nuestra fragancia insignia, lazos de satín y tarjetas caligrafiadas con tu mensaje personalizado para esa persona especial.',
@@ -25,11 +24,6 @@ export const PromoBanner = ({ promoData = null }) => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center p-8 sm:p-12 lg:p-16">
           {/* Lado Izquierdo: Copy Editorial */}
           <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold-DEFAULT/15 border border-gold-DEFAULT/30 text-gold-light text-xs font-semibold">
-              <Gift className="w-3.5 h-3.5 text-gold-bright" />
-              <span>{data.badge}</span>
-            </div>
-
             <h3 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-text-primary leading-[1.15] tracking-tight">
               Sets de Regalo con <br />
               <span className="font-script text-gold-gradient text-4xl sm:text-6xl font-normal block sm:inline">
@@ -54,11 +48,6 @@ export const PromoBanner = ({ promoData = null }) => {
               >
                 {data.ctaText}
               </Button>
-
-              <span className="text-xs text-gold-light font-medium flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-gold-bright" />
-                <span>Envío GRATIS en compras mayores a ₡35,000</span>
-              </span>
             </div>
           </div>
 

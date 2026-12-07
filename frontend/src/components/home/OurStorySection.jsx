@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heart, Sparkles, ArrowRight } from 'lucide-react';
+import { Heart, ArrowRight } from 'lucide-react';
 import Button from '../ui/Button';
 
 export const OurStorySection = ({ storyData, onOpenFullStory, authUser }) => {
@@ -48,9 +48,9 @@ export const OurStorySection = ({ storyData, onOpenFullStory, authUser }) => {
               <Heart className="w-5 h-5 text-gold-dark fill-gold-DEFAULT" />
             </div>
 
-            {/* Badge de Fundadora */}
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-[#FFF5F8] border border-gold-DEFAULT/50 text-[10px] text-gold-dark font-serif font-bold uppercase tracking-widest shadow-md">
-              ✨ Fundadora
+            {/* Badge de Fundadora sin emojis */}
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-[#1E0E35] border border-gold-DEFAULT/50 text-[10px] text-gold-light font-serif font-bold uppercase tracking-widest shadow-md">
+              Fundadora
             </div>
           </div>
 
@@ -61,20 +61,21 @@ export const OurStorySection = ({ storyData, onOpenFullStory, authUser }) => {
           )}
         </div>
 
-        {/* COLUMNA 2: Relato Editorial, Script Dorado y Tipografía Serif */}
+        {/* COLUMNA 2: Título grande Nuestra Historia con letra boutique */}
         <div className="lg:col-span-7 space-y-6 text-left">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFF5F8] border border-gold-DEFAULT/40 text-gold-dark text-xs font-semibold shadow-sm">
-            <Sparkles className="w-3.5 h-3.5 text-gold-dark" />
-            <span>{data.badge}</span>
-          </div>
-
           <div>
-            <h2 className="font-script text-5xl sm:text-6xl lg:text-7xl text-gold-dark leading-none">
-              {data.title}
+            <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-[#1A0D26] leading-[1.1] tracking-tight">
+              Nuestra{' '}
+              <span className="font-script text-5xl sm:text-6xl lg:text-7xl font-normal text-[#9A6B06]">
+                Historia
+              </span>
             </h2>
-            <p className="font-serif text-xl sm:text-2xl text-[#1A0D26] mt-2 font-bold tracking-tight">
-              {data.subtitle}
+            <p className="font-serif text-xl sm:text-2xl text-[#34214A] mt-3 font-bold tracking-tight">
+              {data.title}
             </p>
+            {data.subtitle && (
+              <p className="text-xs sm:text-sm text-[#685B78] mt-1 font-medium">{data.subtitle}</p>
+            )}
           </div>
 
           <div className="space-y-4 font-serif text-base sm:text-lg text-[#4A3B58] leading-relaxed">

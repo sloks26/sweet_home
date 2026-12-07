@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Star, ChevronLeft, ChevronRight, Sparkles, Quote } from 'lucide-react';
+import { Star, ChevronLeft, ChevronRight, Quote } from 'lucide-react';
 
 export const TestimonialsSection = ({ testimonials = [] }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -37,10 +37,6 @@ export const TestimonialsSection = ({ testimonials = [] }) => {
       <div className="max-w-5xl mx-auto space-y-10">
         {/* Encabezado */}
         <div className="text-center space-y-2 max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-galaxy-light uppercase tracking-widest">
-            <Sparkles className="w-3.5 h-3.5 text-gold-dark" />
-            <span>Experiencias Reales Sweet Home</span>
-          </div>
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1A0D26] tracking-tight">
             Lo que dicen{' '}
             <span className="italic font-normal text-galaxy-DEFAULT">nuestras clientas</span>
